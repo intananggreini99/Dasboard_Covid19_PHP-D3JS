@@ -132,9 +132,7 @@ Maluku, Sumatera Barat, Maluku Utara, Kalimantan Timur, Sulawesi Tenggara, Kalim
 - **Jawa Timur** (12.087 kasus) dan **DKI Jakarta** (10.940 kasus) menjadi epicenter. Keduanya memiliki jumlah kasus sekitar 3× lebih tinggi dibanding rata-rata cluster berikutnya.
 - Cluster 3 berisi dua provinsi besar di Pulau Jawa (Jawa Barat dan Jawa Tengah), ditambah Sulawesi Selatan dan Kalimantan Selatan.
 - Lebih dari separuh provinsi (20 dari 34) masih berada di kategori risiko rendah pada akhir Juni 2020.
-
-Notebook lengkap: [GitHub](https://github.com/intananggreini99/Dasboard_Covid19_PHP-D3JS/blob/main/Eksplorasi_Data/Covid19.ipynb) · [Google Colab](https://colab.research.google.com/drive/1sF5e165C4F9DxvDCMNBeLMZ32r4QF7xQ?usp=sharing)
-
+  
 ---
 
 ## Instalasi & Menjalankan Project
