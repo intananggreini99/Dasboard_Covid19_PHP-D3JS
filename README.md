@@ -1,6 +1,6 @@
 <div align="center">
 
-# Dashboard Visualisasi COVID-19 Indonesia
+# Dashboard Distibusi COVID-19 Indonesia
 
 **Dashboard web interaktif untuk memantau sebaran kasus COVID-19 di 34 provinsi Indonesia, dibangun dengan PHP, MySQL, D3.js, dan Leaflet, serta dilengkapi segmentasi risiko wilayah menggunakan K-Means Clustering.**
 
