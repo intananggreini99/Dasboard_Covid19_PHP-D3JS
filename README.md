@@ -2,7 +2,11 @@
 
 # Dashboard Distribution Covid19 Cases in Indonesia
 
+<<<<<<< HEAD
 **Dashboard web interaktif untuk memantau sebaran kasus COVID-19 di 34 provinsi Indonesia, dibangun dengan PHP, MySQL, D3.js, dan Leaflet, serta dilengkapi sistem rekomendasi untuk Dinas Kesehatan: level situasi & paket tindakan, peringatan dini berbasis tren, dan peringkat prioritas wilayah (AHP + TOPSIS).**
+=======
+**Dashboard web interaktif untuk memantau sebaran kasus COVID-19 di 34 provinsi Indonesia, dibangun dengan PHP, MySQL, D3.js, dan Leaflet, serta dilengkapi segmentasi risiko wilayah menggunakan K-Means Clustering.**
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 ![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
@@ -25,7 +29,11 @@
 
 Project ini dikembangkan sebagai tugas mata kuliah **Praktikum Eksplorasi & Visualisasi Data** di Program Studi D4 Sains Data Terapan, **Politeknik Elektronika Negeri Surabaya (PENS)**.
 
+<<<<<<< HEAD
 Tujuannya adalah mengubah data time-series COVID-19 Indonesia (1 Maret – 30 Juni 2020) menjadi dashboard yang mudah dibaca. Pengguna dapat melihat **di mana** kasus terkonsentrasi, **bagaimana** tren kasus harian bergerak, dan — melalui sistem rekomendasi — **wilayah mana yang perlu didahulukan** serta **tindakan apa** yang disarankan bagi Dinas Kesehatan.
+=======
+Tujuannya adalah mengubah data time-series COVID-19 Indonesia (1 Maret – 30 Juni 2020) menjadi dashboard yang mudah dibaca. Pengguna dapat melihat **di mana** kasus terkonsentrasi, **bagaimana** tren kasus harian bergerak, dan **provinsi mana** yang termasuk kelompok risiko tinggi.
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 Project ini mencakup seluruh alur data secara end-to-end:
 
@@ -43,6 +51,7 @@ Project ini mencakup seluruh alur data secara end-to-end:
 | 1 | **Map Distribution Cases** | Leaflet + GeoJSON | Peta choropleth 34 provinsi dengan 4 kelas warna (krem → merah tua) berdasarkan ambang 25/50/75% dari jumlah kasus tertinggi | Tooltip saat hover; klik provinsi untuk highlight, marker, `flyTo()`, popup tabel statistik, dan tombol **Download Excel** |
 | 2 | **Total Cases Confirmed** | D3.js | Scorecard berisi angka total kasus terkonfirmasi | — |
 | 3 | **Total Recovered vs Total Deaths** | D3.js (`d3.pie`, `d3.arc`) | Donut chart proporsi pasien sembuh dan meninggal, lengkap dengan label persentase | Tooltip berisi nilai dan persentase |
+<<<<<<< HEAD
 | 4 | **Rekomendasi Prioritas Wilayah** (panel ringkas di Home) | D3.js | Lima provinsi Prioritas Utama minggu terakhir: skor TOPSIS, level situasi (L1–L4), dan jumlah peringatan dini | Tooltip berisi skor, level, peringatan, dan tindakan teratas; klik baris membuka detail di `rekomendasi.php` |
 | 5 | **Total New Cases by Province** | D3.js (`scaleBand`) | Bar chart horizontal total kasus baru per provinsi, diurutkan dari yang tertinggi | Tooltip per bar |
 | 6 | **Total New Cases by Date** | D3.js (`scaleTime`, `d3.line`) | Line chart time series kasus baru harian dengan grid horizontal | Focus line dan tooltip mengikuti kursor (`d3.bisector`), bergaya Grafana |
@@ -51,6 +60,15 @@ Project ini mencakup seluruh alur data secara end-to-end:
 **Fitur pendukung**
 
 - **Sidebar navigasi** berisi 7 menu: Home, halaman Sistem Rekomendasi (`rekomendasi.php`), dan 5 halaman single-chart (`maps.php`, `lineChart.php`, `barChart.php`, `donuts.php`, `scoreCard.php`).
+=======
+| 4 | **Cluster Cases by Province** | D3.js (`d3.treemap`) | Treemap dengan luas kotak = total kasus dan warna = cluster 1–4 (gold → maroon), dilengkapi legend gradien | Tooltip berisi provinsi, cluster, kasus, kematian, dan kesembuhan |
+| 5 | **Total New Cases by Province** | D3.js (`scaleBand`) | Bar chart horizontal total kasus baru per provinsi, diurutkan dari yang tertinggi | Tooltip per bar |
+| 6 | **Total New Cases by Date** | D3.js (`scaleTime`, `d3.line`) | Line chart time series kasus baru harian dengan grid horizontal | Focus line dan tooltip mengikuti kursor (`d3.bisector`), bergaya Grafana |
+
+**Fitur pendukung**
+
+- **Sidebar navigasi** berisi 7 menu: Home dan 6 halaman single-chart (`maps.php`, `heatmap.php`, `lineChart.php`, `barChart.php`, `donuts.php`, `scoreCard.php`).
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 - **Dark theme** dengan aksen merah yang konsisten di seluruh visual.
 - **Layout grid responsif** (`grid-cols-1` → `xl:grid-cols-3`) menggunakan Tailwind CSS.
 - **Normalisasi nama provinsi** untuk mencocokkan data database dengan GeoJSON (misalnya *DKI Jakarta* ↔ *Jakarta*, *Irian Jaya Barat* ↔ *Papua Barat*).
@@ -61,10 +79,16 @@ Project ini mencakup seluruh alur data secara end-to-end:
 
 | Layer | Teknologi | Peran |
 |-------|-----------|-------|
+<<<<<<< HEAD
 | **Data Preparation** | Python 3, pandas, NumPy, scikit-learn, Jupyter Notebook / Google Colab | EDA, cleaning, agregasi, K-Means clustering, indikator mingguan untuk sistem rekomendasi, export CSV |
 | **Database** | MySQL / MariaDB (XAMPP), phpMyAdmin | Menyimpan tabel `covid19_recap`, `covid19_cluster`, `covid19_weekly_indicators`, dan tabel konfigurasi rekomendasi `rec_*` |
 | **Backend** | PHP (ekstensi `mysqli`), Apache | Endpoint JSON yang menjalankan query agregasi (`SUM`, `GROUP BY`, `ORDER BY`) dan engine rekomendasi (aturan, AHP, TOPSIS) |
 | **Container** | Docker, Docker Compose, MariaDB 11.4, phpMyAdmin 5.2 | Menjalankan web, database (terisi otomatis), dan phpMyAdmin dengan satu perintah |
+=======
+| **Data Preparation** | Python 3, pandas, NumPy, scikit-learn, Jupyter Notebook / Google Colab | EDA, cleaning, agregasi, K-Means clustering, export CSV |
+| **Database** | MySQL / MariaDB (XAMPP), phpMyAdmin | Menyimpan tabel `covid19_recap` dan `covid19_cluster` |
+| **Backend** | PHP (ekstensi `mysqli`), Apache | Endpoint JSON yang menjalankan query agregasi (`SUM`, `GROUP BY`, `ORDER BY`) |
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 | **Frontend** | HTML5, JavaScript (ES6), Tailwind CSS (CDN) | Layout dashboard, sidebar, grid responsif |
 | **Visualisasi** | D3.js v7, Leaflet 1.9.4 | Chart SVG interaktif dan peta choropleth |
 | **Layanan Eksternal** | GeoJSON provinsi Indonesia ([superpikar/indonesia-geojson](https://github.com/superpikar/indonesia-geojson)), CARTO Dark basemap | Batas wilayah dan peta dasar |
@@ -137,6 +161,7 @@ Maluku, Sumatera Barat, Maluku Utara, Kalimantan Timur, Sulawesi Tenggara, Kalim
   
 ---
 
+<<<<<<< HEAD
 ## Sistem Rekomendasi untuk Dinas Kesehatan
 
 <p align="center">
@@ -293,12 +318,24 @@ docker compose down -v            # menghapus volume database; import ulang saat
 - Browser modern dan **koneksi internet** (untuk CDN Tailwind/D3/Leaflet, GeoJSON, dan tile peta)
 
 #### 1. Clone repository ke folder `htdocs`
+=======
+## Instalasi & Menjalankan Project
+
+### Prasyarat
+
+- [XAMPP](https://www.apachefriends.org/) (Apache, PHP, MySQL/MariaDB, phpMyAdmin)
+- Python 3 + Jupyter, atau akun Google untuk menjalankan notebook di Google Colab
+- Browser modern dan **koneksi internet** (untuk CDN Tailwind/D3/Leaflet, GeoJSON, dan tile peta)
+
+### 1. Clone repository ke folder `htdocs`
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 ```bash
 cd C:\xampp\htdocs
 git clone https://github.com/intananggreini99/Dasboard_Covid19_PHP-D3JS.git
 ```
 
+<<<<<<< HEAD
 #### 2. Siapkan data (opsional)
 
 Folder `database/` sudah berisi data siap import. Untuk membuat ulang data, buka `Eksplorasi_Data/Covid19.ipynb` di Jupyter atau [Google Colab](https://colab.research.google.com/drive/1sF5e165C4F9DxvDCMNBeLMZ32r4QF7xQ?usp=sharing), unggah `DataCovid19Excel.xlsx`, lalu jalankan semua cell. Notebook menghasilkan:
@@ -310,6 +347,18 @@ Folder `database/` sudah berisi data siap import. Untuk membuat ulang data, buka
 Ubah kedua CSV pertama menjadi file SQL dengan `python docker/csv_ke_sql.py <folder-berisi-csv> database`.
 
 #### 3. Buat database & import SQL
+=======
+### 2. Siapkan data (Fase 1)
+
+Buka `Eksplorasi_Data/Covid19.ipynb` di Jupyter atau [Google Colab](https://colab.research.google.com/drive/1sF5e165C4F9DxvDCMNBeLMZ32r4QF7xQ?usp=sharing), unggah `DataCovid19Excel.xlsx`, lalu jalankan semua cell. Notebook akan menghasilkan dua file:
+
+- `covid19_recap.csv`
+- `covid19_cluster.csv`
+
+> **Tips:** `to_csv()` menyertakan index pandas sebagai kolom pertama. Gunakan `to_csv(..., index=False)` atau hapus kolom tersebut setelah import.
+
+### 3. Buat database & import CSV
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 1. Jalankan **Apache** dan **MySQL** dari XAMPP Control Panel.
 2. Buka `http://localhost/phpmyadmin`, lalu buat database baru:
@@ -318,6 +367,7 @@ Ubah kedua CSV pertama menjadi file SQL dengan `python docker/csv_ke_sql.py <fol
    CREATE DATABASE db_covid19 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 
+<<<<<<< HEAD
 3. Pilih `db_covid19`, lalu melalui tab **Import** jalankan berurutan:
    `database/01_covid19_recap.sql`, `database/02_covid19_cluster.sql`, dan `database/03_rekomendasi_setup.sql`. Ketiganya aman dijalankan ulang (`DROP TABLE IF EXISTS`).
 
@@ -335,6 +385,22 @@ $db   = getenv('DB_NAME') ?: 'db_covid19';
 ```
 
 #### 5. Jalankan dashboard
+=======
+3. Import `covid19_recap.csv` dan `covid19_cluster.csv` melalui tab **Import**, dengan nama tabel `covid19_recap` dan `covid19_cluster`. Centang opsi *"The first line of the file contains the table column names"*.
+
+### 4. Sesuaikan koneksi database (opsional)
+
+Kredensial default XAMPP sudah diatur di `connectDB/connect.php`:
+
+```php
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db   = "db_covid19";
+```
+
+### 5. Jalankan dashboard
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 Buka di browser:
 
@@ -342,9 +408,13 @@ Buka di browser:
 http://localhost/Dasboard_Covid19_PHP-D3JS/index.php
 ```
 
+<<<<<<< HEAD
 Halaman sistem rekomendasi tersedia di `http://localhost/Dasboard_Covid19_PHP-D3JS/rekomendasi.php`.
 
 Untuk menguji endpoint secara langsung, buka misalnya `http://localhost/Dasboard_Covid19_PHP-D3JS/connectDB/get_recommendation.php`.
+=======
+Untuk menguji endpoint secara langsung, buka misalnya `http://localhost/Dasboard_Covid19_PHP-D3JS/connectDB/get_covid_cluster.php`.
+>>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 ---
 
