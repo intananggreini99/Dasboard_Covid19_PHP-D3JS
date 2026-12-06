@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Workflow</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.lane{display:flex;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.lane::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.lab{width:186px;flex:none;padding:20px 18px 18px 22px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.012)}
+.lab .ph{font-size:11px;font-weight:700;letter-spacing:1.8px;color:var(--c);text-transform:uppercase}
+.lab .pt{font-size:18px;font-weight:700;letter-spacing:-.2px;line-height:1.2}
+.lab .pd{font-size:12px;color:var(--muted);line-height:1.45}
+.lab .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:10px}
+.steps{flex:1;display:flex;align-items:stretch;padding:18px 16px}
+.step{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 13px 12px;display:flex;flex-direction:column;gap:7px}
+.sn{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sn .n{font-size:12px;font-weight:700;color:var(--c);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.st{font-size:13.5px;font-weight:650;font-weight:600;line-height:1.3}
+.sd{font-size:11.8px;color:var(--muted);line-height:1.5}
+.sd .mono{color:var(--text);font-size:11px}
+.code{margin-top:auto;font-family:"DejaVu Sans Mono",monospace;font-size:10.5px;color:var(--muted);background:#0b1018;border:1px solid var(--line);border-radius:7px;padding:6px 8px;line-height:1.5;white-space:pre}
+.arr{width:26px;flex:none;display:flex;align-items:center;justify-content:center}
+.handoff{display:flex;justify-content:center;align-items:center;gap:12px;height:56px;position:relative}
+.handoff .pill{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:7px 14px}
+.handoff .pill b{color:var(--text);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
+/* interaction lane */
+.ix{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:18px 16px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.ev .tr{font-size:10.5px;font-weight:700;letter-spacing:1.2px;color:var(--dim);text-transform:uppercase}
+.ev .et{font-size:13.5px;font-weight:600}
+.ev .ef{font-size:11.8px;color:var(--muted);line-height:1.5}
+.ev .ef .mono{color:var(--text);font-size:11px}
+.ev .where{margin-top:auto;display:flex;gap:5px;flex-wrap:wrap}
+.loop{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--fe);font-weight:600}
+.matrix{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.mh .t{font-size:15px;font-weight:700}
+.mh .s{font-size:12px;color:var(--dim)}
+.mg{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.mc .v{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.mc .row{display:flex;gap:6px;align-items:baseline;font-size:10.8px;color:var(--dim)}
+.mc .row .mono{font-size:10.6px;color:var(--muted)}
+.mc .row .k{width:34px;flex:none;text-transform:uppercase;letter-spacing:.8px;font-size:9.5px;font-weight:700}
+</style></head>
+<body>
+<div class="frame" id="cap">
+  <div class="hdr">
+    <div>
+      <div class="eyebrow">System Workflow</div>
+      <div class="title">Alur Kerja Sistem — Dari Dataset ke Dashboard Interaktif</div>
+      <div class="subtitle">Fase 1 dijalankan sekali untuk menyiapkan data. Fase 2 terjadi setiap kali halaman dibuka. Fase 3 menangani interaksi pengguna tanpa memuat ulang halaman.</div>
+    </div>
+    <div class="legend">
+      <div class="row">
+        <span class="chip"><i style="background:var(--data)"></i>Python / Colab</span>
+        <span class="chip"><i style="background:var(--db)"></i>MySQL</span>
+        <span class="chip"><i style="background:var(--api)"></i>Apache · PHP</span>
+        <span class="chip"><i style="background:var(--fe)"></i>Browser</span>
+      </div>
+      <div class="row"><span class="chip" style="color:var(--dim)">Warna nomor langkah = komponen yang mengeksekusi</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="lane c-data">
+    <div class="lab">
+      <div class="ph">Fase 1</div>
+      <div class="pt">Data Pipeline</div>
+      <div class="pd">Offline, dijalankan sekali di Jupyter / Google Colab</div>
+      <div class="tags"><span class="tag">pandas</span><span class="tag">scikit-learn</span></div>
+    </div>
+    <div class="steps">
+      <div class="step c-data"><div class="sn"><span class="n">01</span><span class="tag k c-data">Python</span></div><div class="st">Load dataset</div><div class="sd">Membaca file Excel time-series COVID-19 Indonesia per provinsi &amp; nasional.</div><div class="code">pd.read_excel(
+ 'DataCovid19Excel.xlsx')
+# 3.493 × 37</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-data"><div class="sn"><span class="n">02</span><span class="tag k c-data">Python</span></div><div class="st">Cleaning &amp; standarisasi</div><div class="sd">Nama kolom diubah ke <span class="mono">lowerCamelCase</span>, kolom <span class="mono">cityOrRegency</span> dibuang.</div><div class="code">'New Cases'
+  → 'newCases'</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-data"><div class="sn"><span class="n">03</span><span class="tag k c-data">Python</span></div><div class="st">Agregasi per provinsi</div><div class="sd">Nilai kumulatif maksimum tiap provinsi sebagai fitur clustering.</div><div class="code">groupby('province')
+ [[cases, deaths,
+   recovered]].max()</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-data"><div class="sn"><span class="n">04</span><span class="tag k c-data">Python</span></div><div class="st">Clustering K-Means</div><div class="sd">34 provinsi dikelompokkan ke 4 cluster berdasarkan 3 metrik kumulatif.</div><div class="code">KMeans(n_clusters=4,
+ init='k-means++',
+ random_state=0)</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-data"><div class="sn"><span class="n">05</span><span class="tag k c-data">Python</span></div><div class="st">Relabel keparahan</div><div class="sd">Label diurutkan menurut centroid: 1 Rendah · 2 Menengah-rendah · 3 Menengah-tinggi · 4 Sangat tinggi.</div><div class="code">{0:1, 3:2, 2:3, 1:4}</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-db"><div class="sn"><span class="n">06</span><span class="tag k c-db">MySQL</span></div><div class="st">Export &amp; import ke MySQL</div><div class="sd">Dua CSV diimpor via phpMyAdmin ke database <span class="mono">db_covid19</span>.</div><div class="code">covid19_recap.csv
+covid19_cluster.csv</div></div>
+    </div>
+  </div>
+
+  <div class="handoff">
+    <svg width="14" height="40"><line x1="7" y1="0" x2="7" y2="32" stroke="#38bdf8" stroke-width="2"/><path d="M2 27l5 8 5-8" fill="none" stroke="#38bdf8" stroke-width="2"/></svg>
+    <div class="pill c-db"><span class="dot"></span>Data siap di <b>db_covid19</b> · tabel <b>covid19_recap</b> &amp; <b>covid19_cluster</b></div>
+    <svg width="14" height="40"><line x1="7" y1="0" x2="7" y2="32" stroke="#38bdf8" stroke-width="2"/><path d="M2 27l5 8 5-8" fill="none" stroke="#38bdf8" stroke-width="2"/></svg>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="lane c-fe">
+    <div class="lab">
+      <div class="ph">Fase 2</div>
+      <div class="pt">Runtime Dashboard</div>
+      <div class="pd">Terjadi setiap kali halaman dibuka di browser</div>
+      <div class="tags"><span class="tag">PHP</span><span class="tag">D3.js</span><span class="tag">Leaflet</span></div>
+    </div>
+    <div class="steps">
+      <div class="step c-fe"><div class="sn"><span class="n">07</span><span class="tag k c-fe">Browser</span></div><div class="st">Request halaman</div><div class="sd">Pengguna membuka <span class="mono">index.php</span> atau halaman single-chart dari sidebar.</div><div class="code">GET /index.php
+GET /maps.php …</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-api"><div class="sn"><span class="n">08</span><span class="tag k c-api">Apache · PHP</span></div><div class="st">Serve HTML &amp; library</div><div class="sd">Halaman dikirim; browser memuat Tailwind CSS, D3.js v7 &amp; Leaflet 1.9.4 dari CDN.</div><div class="code">&lt;script src=
+ "d3.v7.min.js"&gt;</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-fe"><div class="sn"><span class="n">09</span><span class="tag k c-fe">Browser</span></div><div class="st">Fetch data</div><div class="sd">Tiap modul JS memanggil endpoint-nya secara asinkron; peta juga mengambil GeoJSON provinsi.</div><div class="code">d3.json("connectDB/
+ get_covid_cluster.php")</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-db"><div class="sn"><span class="n">10</span><span class="tag k c-db">MySQL</span></div><div class="st">Query agregasi</div><div class="sd">PHP (mysqli) menjalankan query agregasi ke <span class="mono">covid19_recap</span> / <span class="mono">covid19_cluster</span>.</div><div class="code">SUM(newcases)
+GROUP BY province</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-api"><div class="sn"><span class="n">11</span><span class="tag k c-api">Apache · PHP</span></div><div class="st">Response JSON</div><div class="sd">Baris hasil di-cast ke int/float lalu dikirim sebagai JSON; error dikembalikan dengan HTTP 500.</div><div class="code">[{"province":"Bali",
+  "totalNewCases":…}]</div></div>
+      <div class="arr"><svg width="18" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="#646d82" stroke-width="1.8"/><path d="M10 2.5l6 4.5-6 4.5" fill="none" stroke="#646d82" stroke-width="1.8"/></svg></div>
+      <div class="step c-fe"><div class="sn"><span class="n">12</span><span class="tag k c-fe">Browser</span></div><div class="st">Render visual</div><div class="sd">D3.js &amp; Leaflet menggambar 6 visual ke dalam container masing-masing.</div><div class="code">renderResponsive(
+ "#bar-chart", draw)</div></div>
+    </div>
+  </div>
+
+  <div class="handoff">
+    <svg width="14" height="40"><line x1="7" y1="0" x2="7" y2="32" stroke="#f05252" stroke-width="2"/><path d="M2 27l5 8 5-8" fill="none" stroke="#f05252" stroke-width="2"/></svg>
+    <div class="pill c-fe"><span class="dot"></span>Dashboard tampil · <b>event listener</b> aktif pada setiap visual</div>
+    <svg width="14" height="40"><line x1="7" y1="0" x2="7" y2="32" stroke="#f05252" stroke-width="2"/><path d="M2 27l5 8 5-8" fill="none" stroke="#f05252" stroke-width="2"/></svg>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="lane c-fe">
+    <div class="lab">
+      <div class="ph">Fase 3</div>
+      <div class="pt">Interaksi Pengguna</div>
+      <div class="pd">Ditangani di sisi client tanpa reload halaman</div>
+    </div>
+    <div class="ix">
+      <div class="ev"><div class="tr">Event</div><div class="et">Hover elemen chart</div><div class="ef">Tooltip detail muncul: nilai kasus, kematian, sembuh, cluster, atau tanggal. Line chart menampilkan focus line ala Grafana.</div><div class="where"><span class="tag">semua chart</span></div></div>
+      <div class="ev"><div class="tr">Event</div><div class="et">Klik provinsi di peta</div><div class="ef">Provinsi di-highlight merah, marker ditempatkan di tengah wilayah, peta <span class="mono">flyTo()</span>, lalu popup tabel statistik terbuka.</div><div class="where"><span class="tag">leaflet_map.js</span></div></div>
+      <div class="ev"><div class="tr">Event</div><div class="et">Klik "Download Excel"</div><div class="ef">Statistik provinsi terpilih diekspor di sisi client sebagai file <span class="mono">covid_&lt;Provinsi&gt;.xls</span> (Blob TSV).</div><div class="where"><span class="tag">leaflet_map.js</span></div></div>
+      <div class="ev"><div class="tr">Event</div><div class="et">Navigasi sidebar</div><div class="ef">Berpindah ke halaman single-chart (mis. <span class="mono">lineChart.php</span>) untuk melihat satu visual dalam ukuran penuh → kembali ke langkah 07.</div><div class="where"><span class="tag">7 menu</span></div></div>
+      <div class="ev"><div class="tr">Event</div><div class="et">Resize jendela</div><div class="ef"><span class="mono">ResizeObserver</span> mendeteksi perubahan ukuran container dan memanggil ulang fungsi draw.</div><div class="where"><span class="loop"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M11.5 7a4.5 4.5 0 1 1-1.4-3.3" fill="none" stroke="#f05252" stroke-width="1.6"/><path d="M10.6 1.2v3.2H7.4" fill="none" stroke="#f05252" stroke-width="1.6"/></svg>re-render → langkah 12</span></div></div>
+    </div>
+  </div>
+
+  <div class="matrix">
+    <div class="mh"><span class="t">Pemetaan Visual → Script → Endpoint → Tabel</span><span class="s">6 visual pada index.php</span></div>
+    <div class="mg">
+      <div class="mc"><div class="v">Peta choropleth</div><div class="row"><span class="k" style="color:var(--fe)">JS</span><span class="mono">leaflet_map.js</span></div><div class="row"><span class="k" style="color:var(--api)">API</span><span class="mono">get_covid_recap</span></div><div class="row"><span class="k" style="color:var(--db)">TBL</span><span class="mono">covid19_recap</span></div></div>
+      <div class="mc"><div class="v">Scorecard total kasus</div><div class="row"><span class="k" style="color:var(--fe)">JS</span><span class="mono">d3_score_total_cases</span></div><div class="row"><span class="k" style="color:var(--api)">API</span><span class="mono">get_total_cases</span></div><div class="row"><span class="k" style="color:var(--db)">TBL</span><span class="mono">covid19_recap</span></div></div>
+      <div class="mc"><div class="v">Donut sembuh vs meninggal</div><div class="row"><span class="k" style="color:var(--fe)">JS</span><span class="mono">d3_donut</span></div><div class="row"><span class="k" style="color:var(--api)">API</span><span class="mono">get_donuts_totals</span></div><div class="row"><span class="k" style="color:var(--db)">TBL</span><span class="mono">covid19_recap</span></div></div>
+      <div class="mc"><div class="v">Treemap cluster</div><div class="row"><span class="k" style="color:var(--fe)">JS</span><span class="mono">d3_heatmap_cluster</span></div><div class="row"><span class="k" style="color:var(--api)">API</span><span class="mono">get_covid_cluster</span></div><div class="row"><span class="k" style="color:var(--db)">TBL</span><span class="mono">covid19_cluster</span></div></div>
+      <div class="mc"><div class="v">Bar kasus per provinsi</div><div class="row"><span class="k" style="color:var(--fe)">JS</span><span class="mono">d3_bar_newcases_province</span></div><div class="row"><span class="k" style="color:var(--api)">API</span><span class="mono">get_total_newcases_province</span></div><div class="row"><span class="k" style="color:var(--db)">TBL</span><span class="mono">covid19_recap</span></div></div>
+      <div class="mc"><div class="v">Line kasus harian</div><div class="row"><span class="k" style="color:var(--fe)">JS</span><span class="mono">d3_line</span></div><div class="row"><span class="k" style="color:var(--api)">API</span><span class="mono">get_time_series_newcases</span></div><div class="row"><span class="k" style="color:var(--db)">TBL</span><span class="mono">covid19_recap</span></div></div>
+    </div>
+  </div>
+
+  <div class="footer"><span><b>Dasboard_Covid19_PHP-D3JS</b> · Praktikum Eksplorasi &amp; Visualisasi Data · PENS</span><span>Intan Dwi Anggreini · D4 Sains Data Terapan</span></div>
+</div>
+</body></html>

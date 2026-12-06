@@ -54,15 +54,15 @@
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('map-section')"><a href="maps.php">Map Distibution Cases</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
-                        onclick="scrollToSection('heatmap-section')"><a href="heatmap.php">Cluster Cases by Province</a></button>
+                        onclick="scrollToSection('rekomendasi-section')"><a href="rekomendasi.php">Sistem Rekomendasi</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('line-section')"><a href="lineChart.php">Total New Cases by Date</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('bar-section')"><a href="barChart.php">Total New Cases by Province</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
-                        onclick="scrollToSection('donut-section')"><a href="donuts.php">Total Recovered VS Total Deaths</button>
+                        onclick="scrollToSection('donut-section')"><a href="donuts.php">Total Recovered VS Total Deaths</a></button>
                 <button class=" btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
-                        onclick="scrollToSection('score-section')"><a href="scoreCard.php">Total Cases Confirmed</button>
+                        onclick="scrollToSection('score-section')"><a href="scoreCard.php">Total Cases Confirmed</a></button>
             </nav>
             <footer class="absolute inset-x-0 bottom-0 bg-red-900  text-center py-3 text-xs text-white">
                 © 2025 Intan Dwi Anggreini | SDT A

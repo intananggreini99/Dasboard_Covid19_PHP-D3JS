@@ -1,0 +1,61 @@
+# Dashboard COVID-19 (PHP + D3.js) — Docker Compose
+#   docker compose up -d --build
+#   Dashboard  : http://localhost:8080
+#   phpMyAdmin : http://localhost:8081
+name: dashboard-covid19
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-db_covid19}
+      MARIADB_USER: ${DB_USER:-covid}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-covid_pass}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Dijalankan otomatis (urut abjad) hanya saat volume db_data masih kosong:
+      # 01_covid19_recap.sql, 02_covid19_cluster.sql, 03_rekomendasi_setup.sql (+ 04_*.sql opsional)
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  web:
+    build: .
+    image: dashboard-covid19-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-db_covid19}
+      DB_USER: ${DB_USER:-covid}
+      DB_PASSWORD: ${DB_PASSWORD:-covid_pass}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8080}:80"
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PHPMYADMIN_PORT:-8081}:80"
+
+volumes:
+  db_data:

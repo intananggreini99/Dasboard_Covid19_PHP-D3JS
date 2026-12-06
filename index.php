@@ -54,15 +54,15 @@
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('map-section')"><a href="maps.php">Map Distibution Cases</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
-                        onclick="scrollToSection('heatmap-section')"><a href="heatmap.php">Cluster Cases by Province</a></button>
+                        onclick="scrollToSection('rekomendasi-section')"><a href="rekomendasi.php">Sistem Rekomendasi</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('line-section')"><a href="lineChart.php">Total New Cases by Date</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('bar-section')"><a href="barChart.php">Total New Cases by Province</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
-                        onclick="scrollToSection('donut-section')"><a href="donuts.php">Total Recovered VS Total Deaths</button>
+                        onclick="scrollToSection('donut-section')"><a href="donuts.php">Total Recovered VS Total Deaths</a></button>
                 <button class=" btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
-                        onclick="scrollToSection('score-section')"><a href="scoreCard.php">Total Cases Confirmed</button>
+                        onclick="scrollToSection('score-section')"><a href="scoreCard.php">Total Cases Confirmed</a></button>
             </nav>
             <footer class="absolute inset-x-0 bottom-0 bg-red-900  text-center py-3 text-xs text-white">
                 © 2025 Intan Dwi Anggreini | SDT A
@@ -110,14 +110,19 @@
                 <div id="donut-chart" class="flex-1 w-full h-full"></div>
             </section>
 
-            <!-- HEATMAP CLUSTER -->
-            <section id="heatmap-section"
+            <!-- RINGKASAN SISTEM REKOMENDASI (menggantikan heatmap cluster) -->
+            <section id="rekomendasi-section"
                      class="bg-black border border-slate-700 rounded-lg p-3 md:p-4 flex flex-col
                             xl:col-span-2 xl:row-span-1 min-h-[220px]">
-                <div class="mb-2">
-                    <h3 class="text-sm md:text-base font-semibold">Cluster Cases by Province</h3>
+                <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm md:text-base font-semibold">Rekomendasi Prioritas Wilayah</h3>
+                        <p id="rec-mini-sub" class="text-[11px] text-slate-400">Memuat…</p>
+                    </div>
+                    <a href="rekomendasi.php"
+                       class="text-xs font-semibold text-red-400 hover:text-white">Lihat detail rekomendasi →</a>
                 </div>
-                <div id="heatmap-cluster" class="flex-1 w-full h-full"></div>
+                <div id="rec-mini" class="flex-1 w-full h-full"></div>
             </section>
 
             <!-- BAR CHART HORIZONTAL -->
@@ -187,7 +192,7 @@ function scrollToSection(id) {
 <!-- File JS visualisasi (pastikan path relatif benar) -->
 <script src="visualize_js/d3_donut.js"></script>
 <script src="visualize_js/d3_line.js"></script>
-<script src="visualize_js/d3_heatmap_cluster.js"></script>
+<script src="visualize_js/d3_rekomendasi_ringkas.js"></script>
 <script src="visualize_js/d3_bar_newcases_province.js"></script>
 <script src="visualize_js/d3_score_total_cases.js"></script>
 <script src="visualize_js/leaflet_map.js"></script>

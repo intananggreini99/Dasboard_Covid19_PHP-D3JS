@@ -1,0 +1,15 @@
+# Hanya kode aplikasi yang masuk ke image web
+.git
+.gitignore
+.env
+.env.*
+*.zip
+Dockerfile
+.dockerignore
+docker-compose.yml
+README.md
+docs/
+database/
+Eksplorasi_Data/
+docker/*
+!docker/php.ini
