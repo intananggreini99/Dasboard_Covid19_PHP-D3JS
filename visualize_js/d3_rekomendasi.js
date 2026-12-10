@@ -58,7 +58,7 @@
 
     // ---------- State ----------
     const urlProv = new URLSearchParams(window.location.search).get("prov");
-    const state = { data: null, week: null, pw: null, selected: urlProv, ahpDirty: false };
+    const state = { data: null, week: null, selected: urlProv };
 
     // ---------- Tooltip bersama ----------
     d3.selectAll(".rec-tooltip").remove();
@@ -76,7 +76,7 @@
         .style("box-shadow", "0 10px 15px -3px rgba(0,0,0,0.4)")
         .style("opacity", 0)
         .style("z-index", 60)
-        .style("max-width", "280px");
+        .style("max-width", "340px");
 
     function showTooltip(event, build) {
         tooltip.selectAll("*").remove();
@@ -115,7 +115,6 @@
     function load() {
         const params = new URLSearchParams();
         if (state.week !== null) params.set("week", state.week);
-        if (state.pw) params.set("pw", state.pw);
         setStatus("Memuat…");
         fetch(`${API_URL}?${params.toString()}`)
             .then(res => res.json()
@@ -127,7 +126,6 @@
                 }
                 state.data = json;
                 state.week = json.meta.week.week_no;
-                state.ahpDirty = false;
                 if (!json.provinces.some(p => p.province === state.selected)) {
                     state.selected = json.provinces.length ? json.provinces[0].province : null;
                 }
@@ -143,14 +141,12 @@
 
     function renderAll() {
         const d = state.data;
-        setStatus(d.meta.ahp_source === "simulasi" ? "Bobot: simulasi (belum disimpan)" : "Bobot: database");
+        setStatus("");
         renderWeekSelect();
         renderKpis();
         renderLegend();
         renderRanking();
         renderDetail();
-        renderAlerts();
-        renderAhp();
         renderTable();
     }
 
@@ -194,9 +190,30 @@
             row.append("span").attr("class", "text-sm font-bold text-slate-100")
                 .text(f0(s.level_counts[l.level] || 0));
         });
-        if (d.meta.unavailable_indicators.length) {
-            lv.append("p").attr("class", "mt-2 text-[11px] text-slate-500")
-                .text(`Belum tersedia: ${d.meta.unavailable_indicators.join(", ")} — level bersifat indikatif.`);
+        // Catatan cakupan data indikator (mis. rawat inap RS yang diisi Dinkes untuk sebagian provinsi)
+        const notes = [];
+        let missing = false;
+        const ratePct = Math.round((d.meta.settings.hosp_estimate_rate || 0) * 100);
+        (d.meta.indicator_coverage || []).forEach(c => {
+            const est = c.estimated || 0;
+            if (c.available === 0) {
+                notes.push(`${c.name}: belum ada data`);
+                missing = true;
+            } else if (est > 0) {
+                notes.push(`${c.name}: ${est === c.total ? "seluruh" : est + " dari " + c.total} provinsi memakai ` +
+                           `estimasi ${ratePct}% × kasus baru (≈)`);
+            }
+            if (c.available > 0 && c.available < c.total) {
+                notes.push(`${c.name}: tersedia untuk ${c.available} dari ${c.total} provinsi`);
+                missing = true;
+            }
+        });
+        if (notes.length) {
+            const p = lv.append("p").attr("class", "mt-2 text-[11px] text-slate-500");
+            p.append("span").text(`${notes.join("; ")}.` +
+                (missing ? " Provinsi tanpa data dinilai dari indikator yang tersedia." : "") + " ");
+            p.append("a").attr("href", "rawat_inap.php")
+                .attr("class", "text-red-300 hover:text-white underline").text("Isi data rawat inap");
         }
 
         // Peringatan dini
@@ -380,19 +397,7 @@
         rows
             .on("pointerenter", function (event, d) {
                 if (d.province !== state.selected) d3.select(this).select(".rec-row-bg").attr("fill", "#0f172a");
-                showTooltip(event, t => {
-                    t.append("div").style("font-weight", 700).style("font-size", "13px").text(f3(d.score));
-                    t.append("div").style("color", COLOR.text2).text(`Skor TOPSIS · peringkat ${d.rank}`);
-                    t.append("div").style("font-weight", 600).style("margin-top", "4px").text(d.province);
-                    t.append("div").text(`${d.priority.label} · ${d.level.label} (${d.level.name})`);
-                    t.append("div").text(`Peringatan dini: ${d.alerts.length ? d.alerts.map(a => a.name).join(", ") : "tidak ada"}`);
-                    const crit = t.append("div").style("margin-top", "4px").style("color", COLOR.text2);
-                    crit.append("div").text("Nilai kriteria yang dipakai TOPSIS:");
-                    state.data.ahp.criteria.forEach(c => {
-                        crit.append("div").text(`${c.name}: ${f2(d.criteria_values[c.code])} ${c.unit}`);
-                    });
-                    (d.criteria_notes || []).forEach(n => crit.append("div").style("font-style", "italic").text(n));
-                });
+                showTooltip(event, t => buildAlertTooltip(t, d));
             })
             .on("pointermove", moveTooltip)
             .on("pointerleave", function (event, d) {
@@ -408,6 +413,41 @@
             });
     }
 
+    // Isi tooltip peringkat: identitas singkat + rincian peringatan dini provinsi
+    // (peringatan, tingkat, keterangan, dan aturan yang terpenuhi)
+    function buildAlertTooltip(t, d) {
+        t.append("div").style("font-weight", 700).style("font-size", "13px").text(d.province);
+        t.append("div").style("color", COLOR.text2)
+            .text(`Peringkat ${d.rank} · skor ${f3(d.score)} · ${d.priority.label} · ${d.level.label}`);
+
+        const head = t.append("div")
+            .style("margin-top", "6px").style("padding-top", "6px")
+            .style("border-top", "1px solid #334155")
+            .style("font-size", "10px").style("letter-spacing", "0.04em")
+            .style("text-transform", "uppercase").style("color", COLOR.text2);
+        head.text(`Peringatan dini (${d.alerts.length})`);
+
+        if (!d.alerts.length) {
+            t.append("div").style("margin-top", "2px").text("Tidak ada peringatan dini aktif pada minggu ini.");
+        }
+        d.alerts.forEach((a, i) => {
+            const box = t.append("div").style("margin-top", i === 0 ? "4px" : "8px");
+            const title = box.append("div").style("font-weight", 600);
+            title.append("span").style("color", sev(a.severity).color).text(sev(a.severity).icon + " ");
+            title.append("span").text(a.name);
+            title.append("span").style("color", COLOR.text2).style("font-weight", 400)
+                .text(` · Tingkat ${sev(a.severity).label}`);
+            box.append("div").text(a.message);
+            if (a.rule) {
+                box.append("div").style("color", COLOR.text2).style("font-size", "10px")
+                    .text(`Aturan: ${a.rule}`);
+            }
+        });
+
+        t.append("div").style("margin-top", "6px").style("color", COLOR.text2).style("font-style", "italic")
+            .text("Klik untuk melihat rekomendasi tindakan.");
+    }
+
     // Sorot baris terpilih tanpa menggambar ulang (fokus keyboard tetap di tempat)
     function updateRankingSelection() {
         const rows = d3.selectAll("#rec-ranking g.rec-row");
@@ -421,7 +461,6 @@
         if (state.data && Math.abs((el.clientWidth || 0) - rankingWidth) > 4) {
             renderRanking();
             renderDetail();
-            renderAhpWeights();
         }
     });
     rankingObserver.observe(document.getElementById("rec-ranking"));
@@ -472,12 +511,30 @@
         const tbl = box.append("table").attr("class", "w-full mt-1 text-[11px]");
         d.level.by_indicator.forEach(ind => {
             const tr = tbl.append("tr").attr("class", "border-b border-slate-800");
-            tr.append("td").attr("class", "py-1 pr-2 text-slate-300").text(ind.name);
+            const nameTd = tr.append("td").attr("class", "py-1 pr-2 text-slate-300");
+            nameTd.append("div").text(ind.name);
+            if (ind.estimated) {
+                const rate = Math.round((state.data.meta.settings.hosp_estimate_rate || 0) * 100);
+                const sub = nameTd.append("div").attr("class", "text-[10px] text-amber-300/90")
+                    .attr("title", `Belum ada laporan rawat inap untuk provinsi dan minggu ini. Nilai diperkirakan ` +
+                                   `${rate}% × kasus konfirmasi baru (proporsi kasus berat + kritis, WHO-China Joint ` +
+                                   `Mission 2020). Data asli dari Dinkes otomatis menggantikan estimasi ini.`);
+                sub.append("span").text(`estimasi ${rate}% kasus · `);
+                sub.append("a").attr("href", "rawat_inap.php")
+                    .attr("class", "text-red-300 hover:text-white underline").text("isi data asli");
+            }
             if (!ind.available) {
-                tr.append("td").attr("class", "py-1 text-slate-500").attr("colspan", 2).text("data belum tersedia");
+                // Bukan galat: data ini diisi Dinkes lewat halaman rawat_inap.php
+                const td = tr.append("td").attr("class", "py-1 text-slate-500").attr("colspan", 2)
+                    .attr("title", "Belum ada laporan untuk provinsi dan minggu ini, jadi indikator ini tidak ikut " +
+                                   "menentukan level. Data diisi Dinas Kesehatan dari RS Online/SIRS Kemenkes.");
+                td.append("span").text("belum dilaporkan · ");
+                td.append("a").attr("href", "rawat_inap.php")
+                    .attr("class", "text-red-300 hover:text-white underline").text("isi data");
                 return;
             }
-            tr.append("td").attr("class", "py-1 pr-2 text-slate-100 font-semibold whitespace-nowrap").text(f2(ind.value));
+            tr.append("td").attr("class", "py-1 pr-2 text-slate-100 font-semibold whitespace-nowrap")
+                .text(ind.estimated ? `≈ ${f2(ind.value)}` : f2(ind.value));
             const td = tr.append("td").attr("class", "py-1");
             chip(td, COLOR.level[ind.level], `L${ind.level}`);
             if (ind.next_min !== null) {
@@ -485,8 +542,13 @@
                     .text(`L${ind.next_level} mulai ${f0(ind.next_min)}`);
             }
         });
+        const used = d.level.by_indicator.filter(ind => ind.available).length;
+        const totalInd = d.level.by_indicator.length;
+        const anyEst = d.level.by_indicator.some(ind => ind.estimated);
         box.append("p").attr("class", "mt-1 text-[10px] text-slate-500")
-            .text("Satuan: per 100 ribu penduduk per minggu.");
+            .text("Satuan: per 100 ribu penduduk per minggu." +
+                  (anyEst ? " ≈ = nilai estimasi, ikut menentukan level sampai data asli dilaporkan." : "") +
+                  (used < totalInd ? ` Level dinilai dari ${used} dari ${totalInd} indikator.` : ""));
 
         // Peringatan dini
         box.append("h4").attr("class", "mt-4 text-xs font-semibold text-slate-300").text("Peringatan dini");
@@ -589,158 +651,6 @@
             });
     }
 
-    // ---------- Tabel peringatan dini ----------
-    function renderAlerts() {
-        const d = state.data;
-        d3.select("#alert-sub").text(
-            `${f0(d.summary.provinces_with_alerts)} provinsi · ${f0(d.summary.alerts_total)} peringatan aktif · ${d.meta.week.label}`);
-
-        const rows = [];
-        d.provinces.forEach(p => p.alerts.forEach(a => rows.push({ p, a })));
-        rows.sort((r1, r2) => sev(r1.a.severity).order - sev(r2.a.severity).order || r1.p.rank - r2.p.rank);
-
-        const body = d3.select("#alert-body");
-        body.selectAll("*").remove();
-        if (!rows.length) {
-            body.append("tr").append("td").attr("colspan", 4).attr("class", "py-3 text-slate-500")
-                .text("Tidak ada peringatan dini aktif pada minggu ini.");
-        }
-        rows.forEach(({ p, a }) => {
-            const tr = body.append("tr")
-                .attr("class", "border-t border-slate-800 hover:bg-slate-900 cursor-pointer align-top")
-                .attr("tabindex", 0)
-                .on("click", () => select(p.province, true))
-                .on("keydown", event => { if (event.key === "Enter") select(p.province, true); });
-            tr.append("td").attr("class", "py-1.5 pr-3 text-slate-100 whitespace-nowrap").text(p.province);
-            tr.append("td").attr("class", "py-1.5 pr-3 text-slate-200").text(a.name);
-            const td = tr.append("td").attr("class", "py-1.5 pr-3 whitespace-nowrap text-slate-200");
-            td.append("span").style("color", sev(a.severity).color).text(sev(a.severity).icon + " ");
-            td.append("span").text(sev(a.severity).label);
-            tr.append("td").attr("class", "py-1.5 text-slate-400").text(a.message);
-        });
-
-        const rl = d3.select("#alert-rules");
-        rl.selectAll("*").remove();
-        d.alert_rules.forEach(r => {
-            const li = rl.append("li");
-            li.append("span").attr("class", "text-slate-300").text(`${r.name}${r.is_active ? "" : " (nonaktif)"}: `);
-            li.append("span").text(r.description);
-        });
-    }
-
-    // ---------- AHP: bobot, CR, editor simulasi ----------
-    const SAATY = [9, 8, 7, 6, 5, 4, 3, 2, 1, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 6, 1 / 7, 1 / 8, 1 / 9];
-
-    function renderAhp() {
-        const d = state.data;
-        d3.select("#ahp-sub").text(d.meta.ahp_source === "simulasi"
-            ? "Sumber bobot: simulasi — belum disimpan ke database."
-            : "Sumber bobot: database (tabel rec_ahp_pairwise).");
-        renderAhpWeights();
-
-        const cr = d3.select("#ahp-cr");
-        cr.selectAll("*").remove();
-        const line = cr.append("div").attr("class", "text-slate-300");
-        line.append("span").style("color", d.ahp.consistent ? COLOR.level[1] : COLOR.level[4])
-            .text(d.ahp.consistent ? "✓ " : "✕ ");
-        line.append("span").text(d.ahp.consistent
-            ? "Penilaian konsisten (CR < 0,10)."
-            : "Penilaian tidak konsisten (CR ≥ 0,10) — tinjau ulang perbandingan berpasangan.");
-        cr.append("div").attr("class", "text-slate-500 text-[11px]")
-            .text(`λmax ${f3(d.ahp.lambda_max)} · CI ${f3(d.ahp.ci)} · RI ${f2(d.ahp.ri)} · CR ${f3(d.ahp.cr)}`);
-
-        renderAhpEditor();
-    }
-
-    function renderAhpWeights() {
-        if (!state.data) return;
-        const crit = state.data.ahp.criteria;
-        const el = document.getElementById("ahp-weights");
-        const width = Math.max(el.clientWidth || 280, 220);
-        const rowH = 34;
-        const height = crit.length * rowH;
-        const x = d3.scaleLinear().domain([0, Math.max(d3.max(crit, c => c.weight), 0.01)]).range([0, width - 52]);
-
-        const c = d3.select(el);
-        c.selectAll("*").remove();
-        const svg = c.append("svg").attr("width", width).attr("height", height);
-        const g = svg.selectAll("g").data(crit).join("g")
-            .attr("transform", (d, i) => `translate(0,${i * rowH})`);
-        g.append("text").attr("x", 0).attr("y", 11)
-            .attr("fill", COLOR.text).attr("font-size", 11)
-            .text(d => `${d.code} · ${d.name}`);
-        g.append("path")
-            .attr("d", d => barPath(0, Math.max(x(d.weight), 2), 16, 10, 4))
-            .attr("fill", COLOR.weight);
-        g.append("text")
-            .attr("x", d => Math.max(x(d.weight), 2) + 6).attr("y", 21).attr("dy", "0.1em")
-            .attr("fill", COLOR.text).attr("font-size", 11).attr("font-weight", 600)
-            .text(d => fShare(d.weight));
-        g.append("rect")
-            .attr("x", 0).attr("y", 0).attr("width", width).attr("height", rowH - 2)
-            .attr("fill", "transparent")
-            .on("pointerenter", (event, d) => showTooltip(event, t => {
-                t.append("div").style("font-weight", 700).style("font-size", "13px").text(fShare(d.weight));
-                t.append("div").style("color", COLOR.text2).text(`Bobot ${d.code} · ${d.name}`);
-                t.append("div").style("margin-top", "4px").text(d.description);
-            }))
-            .on("pointermove", moveTooltip)
-            .on("pointerleave", hideTooltip);
-    }
-
-    function saatyLabel(v, a, b) {
-        if (Math.abs(v - 1) < 1e-9) return "Sama penting (1)";
-        if (v > 1) return `${a} lebih penting (${Math.round(v)})`;
-        return `${b} lebih penting (1/${Math.round(1 / v)})`;
-    }
-
-    function renderAhpEditor() {
-        const crit = state.data.ahp.criteria;
-        const matrix = state.data.ahp.matrix;
-        const ed = d3.select("#ahp-editor");
-        ed.selectAll("*").remove();
-
-        for (let i = 0; i < crit.length; i++) {
-            for (let j = i + 1; j < crit.length; j++) {
-                const a = crit[i], b = crit[j];
-                const current = matrix[i][j];
-                const nearest = SAATY.reduce((best, v) =>
-                    Math.abs(Math.log(v) - Math.log(current)) < Math.abs(Math.log(best) - Math.log(current)) ? v : best, 1);
-                const row = ed.append("div").attr("class", "text-[11px]");
-                const lbl = row.append("label").attr("class", "block text-slate-300 mb-0.5")
-                    .attr("for", `ahp-${a.code}-${b.code}`);
-                lbl.append("b").text(a.code);
-                lbl.append("span").text(` ${a.name} vs `);
-                lbl.append("b").text(b.code);
-                lbl.append("span").text(` ${b.name}`);
-                const sel = row.append("select")
-                    .attr("id", `ahp-${a.code}-${b.code}`)
-                    .attr("class", "rec-select w-full ahp-pair")
-                    .on("change", () => {
-                        state.ahpDirty = true;
-                        d3.select("#ahp-apply").text("Simulasikan peringkat •");
-                    });
-                sel.selectAll("option").data(SAATY).join("option")
-                    .attr("value", v => v >= 1 ? String(v) : v.toFixed(6))
-                    .property("selected", v => v === nearest)
-                    .text(v => saatyLabel(v, a.code, b.code));
-            }
-        }
-        d3.select("#ahp-apply").text("Simulasikan peringkat");
-    }
-
-    d3.select("#ahp-apply").on("click", () => {
-        const values = [];
-        d3.selectAll("#ahp-editor select.ahp-pair").each(function () { values.push(this.value); });
-        if (!values.length) return;
-        state.pw = values.join(",");
-        load();
-    });
-    d3.select("#ahp-reset").on("click", () => {
-        state.pw = null;
-        load();
-    });
-
     // ---------- Tabel lengkap & unduh CSV ----------
     const COLUMNS = [
         { key: "rank", label: "#", get: p => p.rank, fmt: v => v, num: true },
@@ -750,6 +660,12 @@
         { key: "cases_week", label: "Kasus 7 hari", get: p => p.indicators.cases_week, fmt: f0, num: true },
         { key: "cases_per_100k", label: "Insiden /100rb", get: p => p.indicators.cases_per_100k, fmt: f2, num: true },
         { key: "deaths_per_100k", label: "Kematian /100rb", get: p => p.indicators.deaths_per_100k, fmt: f2, num: true },
+        { key: "hosp_per_100k", label: "Rawat inap /100rb", get: p => p.indicators.hosp_per_100k,
+          fmtRow: p => {
+              const v = p.indicators.hosp_per_100k;
+              if (v === null || v === undefined) return "–";
+              return p.indicators.hosp_estimated ? `≈ ${f2(v)}` : f2(v);
+          }, num: true },
         { key: "pct_change", label: "Perubahan", get: p => p.indicators.pct_change, fmt: fPct, num: true },
         { key: "growth_ratio", label: "Rasio", get: p => p.indicators.growth_ratio, fmt: v => f2(v) + "×", num: true },
         { key: "cfr_pct", label: "CFR %", get: p => p.indicators.cfr_pct, fmt: f2, num: true },
@@ -759,6 +675,11 @@
     ];
 
     function renderTable() {
+        const d = state.data;
+        d3.select("#rec-table-sub").text(
+            `${d.meta.week.label} · ${d.provinces.length} provinsi · diurutkan menurut peringkat prioritas`);
+        d3.select("#rec-table-open").property("disabled", false);
+
         const head = d3.select("#rec-table-head");
         head.selectAll("th").data(COLUMNS).join("th")
             .attr("class", c => `py-2 pr-3 font-semibold whitespace-nowrap ${c.num ? "text-right" : ""}`)
@@ -770,7 +691,11 @@
             const tr = body.append("tr")
                 .attr("class", "rec-trow border-t border-slate-800 hover:bg-slate-900 cursor-pointer")
                 .attr("data-province", p.province)
-                .on("click", () => select(p.province, true));
+                .attr("tabindex", 0)
+                .on("click", () => chooseFromTable(p.province))
+                .on("keydown", event => {
+                    if (event.key === "Enter") chooseFromTable(p.province);
+                });
             COLUMNS.forEach(c => {
                 const td = tr.append("td")
                     .attr("class", `py-1.5 pr-3 whitespace-nowrap ${c.num ? "text-right tabular-nums" : ""} text-slate-200`);
@@ -778,7 +703,7 @@
                     chip(td, c.chip(p), c.get(p));
                 } else {
                     const v = c.get(p);
-                    td.text(c.fmt ? c.fmt(v) : v);
+                    td.text(c.fmtRow ? c.fmtRow(p) : (c.fmt ? c.fmt(v) : v));
                 }
             });
         });
@@ -792,10 +717,51 @@
             });
     }
 
+    // ---------- Pop-up tabel (tombol View) ----------
+    const tableDialog = document.getElementById("rec-table-dialog");
+
+    function openTable() {
+        if (!tableDialog || !state.data) return;
+        if (typeof tableDialog.showModal === "function") {
+            tableDialog.showModal();
+        } else {
+            tableDialog.setAttribute("open", "");
+        }
+        // Tampilkan baris provinsi yang sedang dipilih
+        d3.selectAll("#rec-table-body tr.rec-trow")
+            .filter(function () { return this.getAttribute("data-province") === state.selected; })
+            .each(function () { this.scrollIntoView({ block: "nearest" }); });
+    }
+
+    function closeTable() {
+        if (!tableDialog) return;
+        if (typeof tableDialog.close === "function") {
+            tableDialog.close();
+        } else {
+            tableDialog.removeAttribute("open");
+        }
+    }
+
+    // Pilih provinsi dari tabel: tutup pop-up lalu tampilkan panel detailnya
+    function chooseFromTable(province) {
+        closeTable();
+        select(province, false);
+        document.getElementById("detail-section").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    d3.select("#rec-table-open").on("click", openTable);
+    d3.select("#rec-table-close").on("click", closeTable);
+    if (tableDialog) {
+        // Klik pada area gelap di luar kartu menutup pop-up (Esc ditangani browser)
+        tableDialog.addEventListener("click", event => {
+            if (event.target === tableDialog) closeTable();
+        });
+    }
+
     d3.select("#rec-download").on("click", () => {
         if (!state.data) return;
         const header = ["peringkat", "provinsi", "pulau", "prioritas", "level", "kasus_7_hari",
-            "insiden_per_100rb", "kematian_per_100rb", "perubahan_persen", "rasio_pertumbuhan", "cfr_persen",
+            "insiden_per_100rb", "kematian_per_100rb", "rawat_inap_per_100rb", "rawat_inap_estimasi", "perubahan_persen", "rasio_pertumbuhan", "cfr_persen",
             "aktif_per_100rb", "skor_topsis", "peringatan", "rekomendasi_tindakan"];
         const q = v => {
             const s = v === null || v === undefined ? "" : String(v);
@@ -806,6 +772,9 @@
             lines.push([
                 p.rank, p.province, p.island, p.priority.label, p.level.label,
                 p.indicators.cases_week, p.indicators.cases_per_100k, p.indicators.deaths_per_100k,
+                p.indicators.hosp_per_100k,
+                p.indicators.hosp_per_100k === null || p.indicators.hosp_per_100k === undefined
+                    ? "" : (p.indicators.hosp_estimated ? "ya" : "tidak"),
                 p.indicators.pct_change, p.indicators.growth_ratio, p.indicators.cfr_pct,
                 p.indicators.active_per_100k, p.score,
                 p.alerts.map(a => `${a.name}: ${a.message}`).join(" | "),
@@ -816,7 +785,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `rekomendasi_minggu_${state.week}${state.pw ? "_simulasi" : ""}.csv`;
+        a.download = `rekomendasi_minggu_${state.week}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

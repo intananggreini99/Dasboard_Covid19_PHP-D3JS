@@ -234,6 +234,7 @@ function rec_level(array $row, array $indicators): array
             'name'       => $ind['name'],
             'unit'       => $ind['unit'],
             'available'  => $available,
+            'estimated'  => $available && !empty($row['estimated'][$code]),
             'value'      => $value,
             'level'      => $level,
             'next_level' => $nextLevel,
@@ -266,6 +267,7 @@ function rec_alerts(array $history, int $idx, array $rules, array $levelInfo, fl
             'name'     => $rules[$code]['name'],
             'severity' => $rules[$code]['severity'],
             'message'  => $message,
+            'rule'     => rec_rule_text($rules[$code]),
         ];
     };
 
@@ -328,8 +330,8 @@ function rec_alerts(array $history, int $idx, array $rules, array $levelInfo, fl
             $ratio = $ind['value'] / $ind['next_min'];
             if ($ratio >= (float)$r['threshold_value'] && $ratio < 1) {
                 $push('MENDEKATI_AMBANG', sprintf(
-                    '%s %s %s — sudah %s%% dari batas Level %s (%s).',
-                    $ind['name'], rec_fmt($ind['value'], 2), $ind['unit'],
+                    '%s %s %s%s — sudah %s%% dari batas Level %s (%s).',
+                    $ind['name'], rec_fmt($ind['value'], 2), $ind['unit'], !empty($ind['estimated']) ? ' (estimasi)' : '',
                     rec_fmt($ratio * 100, 0), $ind['next_level'], rec_fmt($ind['next_min'], 0)
                 ));
             }
@@ -351,6 +353,36 @@ function rec_alerts(array $history, int $idx, array $rules, array $levelInfo, fl
     return $alerts;
 }
 
+/**
+ * Kalimat aturan peringatan yang mudah dibaca, memakai nilai ambang sebenarnya
+ * dari tabel rec_alert_rules (dipakai pada tooltip dan detail peringatan).
+ */
+function rec_rule_text(array $r): string
+{
+    $t = (float)$r['threshold_value'];
+    $m = (int)$r['min_count'];
+    $k = max(1, (int)$r['consecutive_weeks']);
+    switch ($r['code']) {
+        case 'KENAIKAN_BERUNTUN':
+            return sprintf('Kasus mingguan naik lebih dari %s%% selama %d minggu berturut-turut, minimal %s kasus pada minggu berjalan.',
+                rec_fmt($t, 0), $k, rec_fmt($m, 0));
+        case 'LONJAKAN':
+            return sprintf('Kasus minggu ini mencapai %s× kasus minggu lalu atau lebih, minimal %s kasus pada minggu berjalan.',
+                rec_fmt($t, 1), rec_fmt($m, 0));
+        case 'KEMATIAN_NAIK':
+            return sprintf('Kematian mingguan naik lebih dari %s%% dibanding minggu lalu, minimal %s kematian pada minggu berjalan.',
+                rec_fmt($t, 0), rec_fmt($m, 0));
+        case 'MENDEKATI_AMBANG':
+            return sprintf('Indikator level (kasus atau kematian per 100 ribu) sudah mencapai %s%% dari batas bawah level berikutnya.',
+                rec_fmt($t * 100, 0));
+        case 'CFR_TINGGI':
+            return sprintf('CFR kumulatif lebih dari %s× CFR nasional pada minggu yang sama, untuk provinsi dengan minimal %s total kasus.',
+                rec_fmt($t, 1), rec_fmt($m, 0));
+        default:
+            return (string)($r['description'] ?? '');
+    }
+}
+
 /* =====================================================================
  * PERAKIT — menggabungkan ketiga komponen menjadi satu rekomendasi
  * ===================================================================== */
@@ -364,6 +396,12 @@ function rec_alerts(array $history, int $idx, array $rules, array $levelInfo, fl
 function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwiseOverride = null): array
 {
     // ---------- Normalisasi baris & kelompokkan per provinsi ----------
+    // Proporsi kasus baru yang diperkirakan masuk rawat inap RS bila Dinkes belum melaporkan data.
+    // Bawaan 0,20 ≈ kasus berat (13,8%) + kritis (6,1%) pada Report of the WHO-China Joint Mission (Feb 2020).
+    // 0 = estimasi dimatikan (indikator tampil "belum dilaporkan").
+    $hospRate = (float)($config['settings']['hosp_estimate_rate'] ?? 0.2);
+    $hospRate = max(0.0, min(1.0, $hospRate));
+
     $intFields = ['week_no', 'population', 'cases_week', 'deaths_week', 'cases_prev_week',
                   'deaths_prev_week', 'total_cases', 'total_deaths', 'active_cases'];
     $floatFields = ['cases_per_100k', 'deaths_per_100k', 'active_per_100k', 'cfr_pct', 'growth_ratio'];
@@ -377,6 +415,19 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
             $r[$f] = (float)$r[$f];
         }
         $r['pct_change'] = ($r['pct_change'] === null || $r['pct_change'] === '') ? null : (float)$r['pct_change'];
+        // Kolom rawat inap RS bersifat opsional: tidak ada / NULL = belum ada data provinsi-minggu tsb
+        foreach (['hosp_week' => 'int', 'hosp_per_100k' => 'float'] as $f => $type) {
+            if (array_key_exists($f, $r)) {
+                $r[$f] = ($r[$f] === null || $r[$f] === '') ? null : ($type === 'int' ? (int)$r[$f] : (float)$r[$f]);
+            }
+        }
+        // Belum ada laporan rawat inap -> estimasi dari kasus baru (ditandai; data asli selalu diutamakan)
+        $r['estimated'] = [];
+        if ($hospRate > 0 && (!isset($r['hosp_per_100k']) || $r['hosp_per_100k'] === null)) {
+            $r['hosp_week'] = (int)round($r['cases_week'] * $hospRate);
+            $r['hosp_per_100k'] = round($r['cases_per_100k'] * $hospRate, 4);
+            $r['estimated']['hosp_per_100k'] = true;
+        }
         $byProvince[$r['province']][] = $r;
         $weeks[$r['week_no']] = ['week_no' => $r['week_no'], 'week_start' => $r['week_start'], 'week_end' => $r['week_end']];
     }
@@ -425,13 +476,6 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
         usort($ind['bands'], function ($a, $b) { return $a['level'] <=> $b['level']; });
     }
     unset($ind);
-    $firstRow = reset($byProvince)[0];
-    $unavailable = [];
-    foreach ($indicators as $code => $ind) {
-        if (!array_key_exists($code, $firstRow)) {
-            $unavailable[] = $ind['name'];
-        }
-    }
 
     $rules = [];
     foreach ($config['alert_rules'] as $r) {
@@ -481,6 +525,34 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
         }
     }
     $nationalCfr = $nat['total_cases'] > 0 ? $nat['total_deaths'] / $nat['total_cases'] * 100 : 0.0;
+
+    // Cakupan data tiap indikator level pada minggu ini (mis. rawat inap RS hanya diisi sebagian provinsi)
+    $coverage = [];
+    $estimatedCount = [];
+    foreach ($indicators as $code => $ind) {
+        $n = 0;
+        $e = 0;
+        foreach ($current as $prov => $i) {
+            $row = $byProvince[$prov][$i];
+            if (array_key_exists($code, $row) && $row[$code] !== null) {
+                $n++;
+                if (!empty($row['estimated'][$code])) {
+                    $e++;
+                }
+            }
+        }
+        $coverage[$code] = $n;
+        $estimatedCount[$code] = $e;
+    }
+    $unavailable = [];
+    $coverageOut = [];
+    foreach ($indicators as $code => $ind) {
+        if ($coverage[$code] === 0) {
+            $unavailable[] = $ind['name'];
+        }
+        $coverageOut[] = ['code' => $code, 'name' => $ind['name'], 'available' => $coverage[$code],
+                          'estimated' => $estimatedCount[$code], 'total' => count($current)];
+    }
 
     // ---------- Komponen 1 & 2 + nilai kriteria ----------
     $alternatives = [];
@@ -675,6 +747,9 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
                 'cases_per_100k'   => round($row['cases_per_100k'], 4),
                 'deaths_per_100k'  => round($row['deaths_per_100k'], 4),
                 'active_per_100k'  => round($row['active_per_100k'], 4),
+                'hosp_week'        => $row['hosp_week'] ?? null,
+                'hosp_per_100k'    => isset($row['hosp_per_100k']) ? round($row['hosp_per_100k'], 4) : null,
+                'hosp_estimated'   => !empty($row['estimated']['hosp_per_100k']),
                 'cfr_pct'          => round($row['cfr_pct'], 4),
                 'growth_ratio'     => round($row['growth_ratio'], 4),
                 'pct_change'       => $row['pct_change'],
@@ -714,7 +789,9 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
             'name'      => $ind['name'],
             'unit'      => $ind['unit'],
             'source'    => $ind['source'],
-            'available' => array_key_exists($code, $firstRow),
+            'available' => $coverage[$code] > 0,
+            'coverage'  => $coverage[$code],
+            'estimated' => $estimatedCount[$code],
             'bands'     => $ind['bands'],
         ];
     }
@@ -727,6 +804,7 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
             'severity'    => $r['severity'],
             'is_active'   => (int)$r['is_active'] === 1,
             'description' => $r['description'],
+            'rule_text'   => rec_rule_text($r),
         ];
     }
 
@@ -742,6 +820,7 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
             'weeks'                  => $weekList,
             'ahp_source'             => $ahpSource,
             'unavailable_indicators' => $unavailable,
+            'indicator_coverage'     => $coverageOut,
             'national'               => [
                 'cases_week'     => $nat['cases_week'],
                 'deaths_week'    => $nat['deaths_week'],
@@ -754,6 +833,7 @@ function rec_build(array $rows, array $config, ?int $week = null, ?array $pairwi
                 'topsis_growth_cap'       => $growthCap,
                 'topsis_min_cases_growth' => $minCasesGrowth,
                 'topsis_min_cases_cfr'    => $minCasesCfr,
+                'hosp_estimate_rate'      => $hospRate,
             ],
         ],
         'levels'     => array_values($levels),

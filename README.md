@@ -2,11 +2,7 @@
 
 # Dashboard Distribution Covid19 Cases in Indonesia
 
-<<<<<<< HEAD
 **Dashboard web interaktif untuk memantau sebaran kasus COVID-19 di 34 provinsi Indonesia, dibangun dengan PHP, MySQL, D3.js, dan Leaflet, serta dilengkapi sistem rekomendasi untuk Dinas Kesehatan: level situasi & paket tindakan, peringatan dini berbasis tren, dan peringkat prioritas wilayah (AHP + TOPSIS).**
-=======
-**Dashboard web interaktif untuk memantau sebaran kasus COVID-19 di 34 provinsi Indonesia, dibangun dengan PHP, MySQL, D3.js, dan Leaflet, serta dilengkapi segmentasi risiko wilayah menggunakan K-Means Clustering.**
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 ![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
@@ -29,11 +25,7 @@
 
 Project ini dikembangkan sebagai tugas mata kuliah **Praktikum Eksplorasi & Visualisasi Data** di Program Studi D4 Sains Data Terapan, **Politeknik Elektronika Negeri Surabaya (PENS)**.
 
-<<<<<<< HEAD
 Tujuannya adalah mengubah data time-series COVID-19 Indonesia (1 Maret – 30 Juni 2020) menjadi dashboard yang mudah dibaca. Pengguna dapat melihat **di mana** kasus terkonsentrasi, **bagaimana** tren kasus harian bergerak, dan — melalui sistem rekomendasi — **wilayah mana yang perlu didahulukan** serta **tindakan apa** yang disarankan bagi Dinas Kesehatan.
-=======
-Tujuannya adalah mengubah data time-series COVID-19 Indonesia (1 Maret – 30 Juni 2020) menjadi dashboard yang mudah dibaca. Pengguna dapat melihat **di mana** kasus terkonsentrasi, **bagaimana** tren kasus harian bergerak, dan **provinsi mana** yang termasuk kelompok risiko tinggi.
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 Project ini mencakup seluruh alur data secara end-to-end:
 
@@ -51,24 +43,14 @@ Project ini mencakup seluruh alur data secara end-to-end:
 | 1 | **Map Distribution Cases** | Leaflet + GeoJSON | Peta choropleth 34 provinsi dengan 4 kelas warna (krem → merah tua) berdasarkan ambang 25/50/75% dari jumlah kasus tertinggi | Tooltip saat hover; klik provinsi untuk highlight, marker, `flyTo()`, popup tabel statistik, dan tombol **Download Excel** |
 | 2 | **Total Cases Confirmed** | D3.js | Scorecard berisi angka total kasus terkonfirmasi | — |
 | 3 | **Total Recovered vs Total Deaths** | D3.js (`d3.pie`, `d3.arc`) | Donut chart proporsi pasien sembuh dan meninggal, lengkap dengan label persentase | Tooltip berisi nilai dan persentase |
-<<<<<<< HEAD
 | 4 | **Rekomendasi Prioritas Wilayah** (panel ringkas di Home) | D3.js | Lima provinsi Prioritas Utama minggu terakhir: skor TOPSIS, level situasi (L1–L4), dan jumlah peringatan dini | Tooltip berisi skor, level, peringatan, dan tindakan teratas; klik baris membuka detail di `rekomendasi.php` |
 | 5 | **Total New Cases by Province** | D3.js (`scaleBand`) | Bar chart horizontal total kasus baru per provinsi, diurutkan dari yang tertinggi | Tooltip per bar |
 | 6 | **Total New Cases by Date** | D3.js (`scaleTime`, `d3.line`) | Line chart time series kasus baru harian dengan grid horizontal | Focus line dan tooltip mengikuti kursor (`d3.bisector`), bergaya Grafana |
-| 7 | **Sistem Rekomendasi** (halaman `rekomendasi.php`) | D3.js | Level situasi & paket tindakan, peringatan dini berbasis tren, peringkat prioritas AHP + TOPSIS, tabel seluruh provinsi | Pilih minggu evaluasi, klik provinsi untuk detail rekomendasi, simulasi bobot AHP, unduh CSV |
+| 7 | **Sistem Rekomendasi** (halaman `rekomendasi.php`) | D3.js | Level situasi & paket tindakan, peringatan dini berbasis tren, peringkat prioritas AHP + TOPSIS, detail rekomendasi per provinsi | Pilih minggu evaluasi; tooltip peringkat menampilkan peringatan dini (tingkat, keterangan, aturan); klik provinsi untuk rekomendasi tindakan; tombol **View Tabel Rekomendasi** membuka tabel seluruh provinsi dalam pop-up, lengkap dengan unduh CSV |
 
 **Fitur pendukung**
 
 - **Sidebar navigasi** berisi 7 menu: Home, halaman Sistem Rekomendasi (`rekomendasi.php`), dan 5 halaman single-chart (`maps.php`, `lineChart.php`, `barChart.php`, `donuts.php`, `scoreCard.php`).
-=======
-| 4 | **Cluster Cases by Province** | D3.js (`d3.treemap`) | Treemap dengan luas kotak = total kasus dan warna = cluster 1–4 (gold → maroon), dilengkapi legend gradien | Tooltip berisi provinsi, cluster, kasus, kematian, dan kesembuhan |
-| 5 | **Total New Cases by Province** | D3.js (`scaleBand`) | Bar chart horizontal total kasus baru per provinsi, diurutkan dari yang tertinggi | Tooltip per bar |
-| 6 | **Total New Cases by Date** | D3.js (`scaleTime`, `d3.line`) | Line chart time series kasus baru harian dengan grid horizontal | Focus line dan tooltip mengikuti kursor (`d3.bisector`), bergaya Grafana |
-
-**Fitur pendukung**
-
-- **Sidebar navigasi** berisi 7 menu: Home dan 6 halaman single-chart (`maps.php`, `heatmap.php`, `lineChart.php`, `barChart.php`, `donuts.php`, `scoreCard.php`).
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 - **Dark theme** dengan aksen merah yang konsisten di seluruh visual.
 - **Layout grid responsif** (`grid-cols-1` → `xl:grid-cols-3`) menggunakan Tailwind CSS.
 - **Normalisasi nama provinsi** untuk mencocokkan data database dengan GeoJSON (misalnya *DKI Jakarta* ↔ *Jakarta*, *Irian Jaya Barat* ↔ *Papua Barat*).
@@ -79,16 +61,10 @@ Project ini mencakup seluruh alur data secara end-to-end:
 
 | Layer | Teknologi | Peran |
 |-------|-----------|-------|
-<<<<<<< HEAD
 | **Data Preparation** | Python 3, pandas, NumPy, scikit-learn, Jupyter Notebook / Google Colab | EDA, cleaning, agregasi, K-Means clustering, indikator mingguan untuk sistem rekomendasi, export CSV |
 | **Database** | MySQL / MariaDB (XAMPP), phpMyAdmin | Menyimpan tabel `covid19_recap`, `covid19_cluster`, `covid19_weekly_indicators`, dan tabel konfigurasi rekomendasi `rec_*` |
 | **Backend** | PHP (ekstensi `mysqli`), Apache | Endpoint JSON yang menjalankan query agregasi (`SUM`, `GROUP BY`, `ORDER BY`) dan engine rekomendasi (aturan, AHP, TOPSIS) |
 | **Container** | Docker, Docker Compose, MariaDB 11.4, phpMyAdmin 5.2 | Menjalankan web, database (terisi otomatis), dan phpMyAdmin dengan satu perintah |
-=======
-| **Data Preparation** | Python 3, pandas, NumPy, scikit-learn, Jupyter Notebook / Google Colab | EDA, cleaning, agregasi, K-Means clustering, export CSV |
-| **Database** | MySQL / MariaDB (XAMPP), phpMyAdmin | Menyimpan tabel `covid19_recap` dan `covid19_cluster` |
-| **Backend** | PHP (ekstensi `mysqli`), Apache | Endpoint JSON yang menjalankan query agregasi (`SUM`, `GROUP BY`, `ORDER BY`) |
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 | **Frontend** | HTML5, JavaScript (ES6), Tailwind CSS (CDN) | Layout dashboard, sidebar, grid responsif |
 | **Visualisasi** | D3.js v7, Leaflet 1.9.4 | Chart SVG interaktif dan peta choropleth |
 | **Layanan Eksternal** | GeoJSON provinsi Indonesia ([superpikar/indonesia-geojson](https://github.com/superpikar/indonesia-geojson)), CARTO Dark basemap | Batas wilayah dan peta dasar |
@@ -161,7 +137,6 @@ Maluku, Sumatera Barat, Maluku Utara, Kalimantan Timur, Sulawesi Tenggara, Kalim
   
 ---
 
-<<<<<<< HEAD
 ## Sistem Rekomendasi untuk Dinas Kesehatan
 
 <p align="center">
@@ -187,10 +162,38 @@ Notebook menyiapkan indikator mingguan (memperbaiki format tanggal yang bercampu
 | Indikator (per 100 ribu penduduk per minggu) | Level 1 | Level 2 | Level 3 | Level 4 |
 |---|:-:|:-:|:-:|:-:|
 | Kasus konfirmasi | < 20 | 20 – < 50 | 50 – < 150 | ≥ 150 |
-| Rawat inap RS *(data belum tersedia)* | < 5 | 5 – < 10 | 10 – < 30 | ≥ 30 |
+| Rawat inap RS *(diisi Dinkes, lihat di bawah)* | < 5 | 5 – < 10 | 10 – < 30 | ≥ 30 |
 | Kematian | < 1 | 1 – < 2 | 2 – < 5 | ≥ 5 |
 
 Ambang mengacu pada Kepmenkes HK.01.07/MENKES/4805/2021 (berbasis panduan WHO). Level keseluruhan = level tertinggi dari indikator yang tersedia. Setiap level dipetakan ke paket tindakan di tabel `rec_actions` (template awal yang dapat disesuaikan Dinkes).
+
+#### Data rawat inap RS
+
+Data rawat inap per provinsi untuk Maret–Juni 2020 **tidak dipublikasikan** oleh sumber resmi. Rumah sakit melaporkannya setiap hari ke sistem RS Online/SIRS Kemenkes, jadi datanya bisa diminta lewat Dinas Kesehatan. Data per provinsi di covid19.go.id hanya memuat "dirawat/isolasi", yaitu kasus aktif termasuk isolasi mandiri, sehingga tidak dipakai sebagai rawat inap. Karena itu indikator ini diisi oleh Dinas Kesehatan. Ada dua cara:
+
+**Cara 1 — lewat dashboard (disarankan).** Buka halaman **Data Rawat Inap RS** (`rawat_inap.php`, ada di sidebar):
+
+1. Klik *Unduh template CSV* (34 provinsi × setiap tanggal; data yang sudah tersimpan ikut terisi).
+2. Isi kolom `pasien_masuk_rawat_inap` = jumlah pasien COVID-19 **baru** yang masuk rawat inap RS pada tanggal itu, bukan jumlah pasien yang sedang dirawat. Biarkan kosong bila belum ada laporan (jangan diisi 0).
+3. Unggah file. Boleh bertahap, misalnya per provinsi; nilai baru menimpa tanggal yang sama. File berpemisah titik koma dan tanggal DD/MM/YYYY dari Excel berbahasa Indonesia juga diterima.
+
+File dengan kesalahan (provinsi tidak dikenal, nilai negatif atau desimal, baris ganda) ditolak utuh dan daftar kesalahannya ditampilkan. Data harian disimpan di tabel `rawat_inap_harian`, lalu `hosp_week` dan `hosp_per_100k` dihitung ulang otomatis. Halaman ini juga menampilkan cakupan data per provinsi.
+
+Unggah hanya diizinkan dari komputer server (localhost) kecuali `UPLOAD_TOKEN` diisi. Untuk **Docker**, isi `UPLOAD_TOKEN` di `.env` (permintaan dari browser tidak dianggap localhost di dalam container), jalankan `docker compose up -d`, lalu masukkan token yang sama di form unggah.
+
+**Cara 2 — lewat notebook.** Simpan template yang sudah diisi sebagai `rawat_inap_rs.csv`, unggah bersama `DataCovid19Excel.xlsx`, jalankan notebook, lalu import `covid19_weekly_indicators.sql` hasilnya.
+
+**Estimasi sementara.** Selama data asli belum diunggah, sistem memperkirakan rawat inap = **20% × kasus konfirmasi baru** per 100 ribu penduduk. Angka 20% adalah proporsi kasus berat (13,8%) dan kritis (6,1%) pada *Report of the WHO-China Joint Mission on COVID-19* (Februari 2020). Nilai estimasi ditandai **≈** dan label *estimasi* di panel detail, tabel, dan CSV (kolom `rawat_inap_estimasi`), dan ikut menentukan level. Data asli selalu menggantikan estimasi untuk provinsi-minggu yang sama. Proporsinya diatur lewat `hosp_estimate_rate` di `rec_settings`; isi `0` untuk mematikan estimasi:
+
+```sql
+INSERT INTO rec_settings (setting_key, setting_value, description)
+VALUES ('hosp_estimate_rate', '0.2', 'Proporsi kasus baru yang diperkirakan dirawat inap; 0 = matikan')
+ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
+```
+
+Satu minggu dihitung hanya bila ketujuh harinya terisi. Bila estimasi dimatikan, provinsi atau minggu tanpa data ditandai *belum dilaporkan* dan levelnya dinilai dari kasus dan kematian. Begitu data diisi, rawat inap ikut menentukan level, memicu peringatan *Mendekati ambang level berikutnya*, dan tampil di panel detail, tabel rekomendasi, serta CSV.
+
+> Tabel `rawat_inap_harian` tidak ikut terhapus saat `03_rekomendasi_setup.sql` di-import ulang. Setelah import ulang, klik **Hitung ulang mingguan** di halaman rawat inap untuk mengisi kembali kolom mingguan.
 
 ### 2. Peringatan dini berbasis tren
 
@@ -202,7 +205,7 @@ Ambang mengacu pada Kepmenkes HK.01.07/MENKES/4805/2021 (berbasis panduan WHO). 
 | `MENDEKATI_AMBANG` | Indikator sudah ≥ 80% dari batas level berikutnya | Sedang |
 | `CFR_TINGGI` | CFR > 1,5× CFR nasional, minimal 100 total kasus | Sedang |
 
-Semua ambang ada di tabel `rec_alert_rules` (kolom `threshold_value`, `min_count`, `consecutive_weeks`, `is_active`). Setiap peringatan menambahkan tindakan spesifiknya sendiri.
+Semua ambang ada di tabel `rec_alert_rules` (kolom `threshold_value`, `min_count`, `consecutive_weeks`, `is_active`). Setiap peringatan menambahkan tindakan spesifiknya sendiri. Rincian peringatan (nama, tingkat, keterangan, dan aturan yang terpenuhi beserta nilai ambangnya) tampil sebagai tooltip saat kursor diarahkan ke provinsi pada grafik peringkat.
 
 ### 3. Peringkat prioritas wilayah (AHP + TOPSIS)
 
@@ -216,7 +219,7 @@ Semua ambang ada di tabel `rec_alert_rules` (kolom `threshold_value`, `min_count
 - **AHP** menghitung bobot dari matriks perbandingan berpasangan (`rec_ahp_pairwise`, skala Saaty) dengan eigenvector utama, lengkap dengan Consistency Ratio (CR bawaan = 0,004; dianggap konsisten bila < 0,10). Bobot bawaan adalah **contoh awal** — sebaiknya diganti dengan penilaian pakar/pejabat Dinkes.
 - **TOPSIS** (normalisasi vektor) memberi skor 0–1 untuk setiap provinsi. Peringkat 1–5 = *Prioritas Utama*, 6–12 = *Prioritas Menengah*, sisanya *Pemantauan Rutin* (`rec_settings`). Provinsi tanpa kasus baru dan tanpa kasus aktif selalu *Pemantauan Rutin*.
 - Angka dari kasus yang sangat sedikit tidak stabil, jadi pada TOPSIS rasio pertumbuhan dinetralkan (= 1) bila kasus minggu itu < 10 dan dibatasi maksimal 3×, sedangkan CFR diganti CFR nasional bila total kasus < 50. Setiap penyesuaian ditampilkan sebagai catatan pada detail provinsi.
-- Halaman menyediakan **simulasi bobot**: ubah perbandingan berpasangan lalu klik *Simulasikan peringkat* (tidak disimpan ke database) untuk analisis sensitivitas.
+- Untuk analisis sensitivitas, bobot dapat disimulasikan lewat parameter `pw` pada endpoint (tidak disimpan ke database); bobot permanen diubah di tabel `rec_ahp_pairwise`.
 
 ### Endpoint
 
@@ -224,13 +227,18 @@ Semua ambang ada di tabel `rec_alert_rules` (kolom `threshold_value`, `min_count
 GET connectDB/get_recommendation.php                 → minggu terakhir, bobot dari database
 GET connectDB/get_recommendation.php?week=6          → minggu ke-6 (8–14 Apr 2020)
 GET connectDB/get_recommendation.php?pw=1,1,1,1,1,1  → simulasi AHP (C1-C2, C1-C3, C1-C4, C2-C3, C2-C4, C3-C4)
+
+GET  connectDB/upload_rawat_inap.php?action=status    → cakupan data rawat inap per provinsi
+GET  connectDB/upload_rawat_inap.php?action=template  → template CSV berisi data tersimpan
+POST connectDB/upload_rawat_inap.php  action=upload | recompute | reset   (lihat rawat_inap.php)
 ```
 
 ### Tabel konfigurasi
 
 | Tabel | Isi |
 |---|---|
-| `covid19_weekly_indicators` | Indikator mingguan per provinsi (hasil notebook) |
+| `covid19_weekly_indicators` | Indikator mingguan per provinsi (hasil notebook), termasuk `hosp_week` dan `hosp_per_100k` (rawat inap RS; NULL = belum ada data) |
+| `rawat_inap_harian` | Laporan harian pasien baru rawat inap RS per provinsi yang diunggah lewat `rawat_inap.php` |
 | `rec_levels`, `rec_level_thresholds` | Nama level dan ambang tiap indikator |
 | `rec_actions` | Paket tindakan per level, per peringatan, dan per kategori prioritas |
 | `rec_alert_rules` | Aturan peringatan dini |
@@ -239,8 +247,8 @@ GET connectDB/get_recommendation.php?pw=1,1,1,1,1,1  → simulasi AHP (C1-C2, C1
 
 ### Keterbatasan
 
-- Data rawat inap, jumlah tes/positivity rate, dan BOR belum tersedia, sehingga level situasi bersifat **indikatif**. Dengan data Juni 2020 (testing masih rendah), seluruh 34 provinsi berada di Level 1; komponen peringatan dini dan peringkat prioritas yang membedakan wilayah.
-- Peringkat prioritas bersifat **relatif** antarprovinsi pada minggu yang sama.
+- Data rawat inap RS belum diisi (bisa diunggah Dinkes lewat `rawat_inap.php`); sementara itu dipakai estimasi 20% × kasus baru, yang mengikuti pola kasus dan belum tentu sama dengan kondisi RS sebenarnya. Jumlah tes/positivity rate dan BOR belum masuk sistem, sehingga level situasi bersifat **indikatif**. Dengan data Juni 2020 (testing masih rendah), seluruh 34 provinsi berada di Level 1; komponen peringatan dini dan peringkat prioritas yang membedakan wilayah.
+- Peringkat prioritas bersifat **relatif** antarprovinsi pada minggu yang sama, dan semua kriterianya per kapita atau rasio. Provinsi berpenduduk kecil dengan insiden tinggi (mis. Maluku Utara) bisa berada di atas provinsi dengan beban absolut terbesar (mis. Jawa Timur). Bila beban absolut perlu ikut dipertimbangkan, tambahkan kriteria seperti `deaths_week` atau `cases_week` di `rec_ahp_criteria` beserta perbandingannya di `rec_ahp_pairwise`.
 - Rekomendasi adalah bahan pertimbangan; keputusan akhir tetap di tangan Dinas Kesehatan.
 
 ---
@@ -318,24 +326,12 @@ docker compose down -v            # menghapus volume database; import ulang saat
 - Browser modern dan **koneksi internet** (untuk CDN Tailwind/D3/Leaflet, GeoJSON, dan tile peta)
 
 #### 1. Clone repository ke folder `htdocs`
-=======
-## Instalasi & Menjalankan Project
-
-### Prasyarat
-
-- [XAMPP](https://www.apachefriends.org/) (Apache, PHP, MySQL/MariaDB, phpMyAdmin)
-- Python 3 + Jupyter, atau akun Google untuk menjalankan notebook di Google Colab
-- Browser modern dan **koneksi internet** (untuk CDN Tailwind/D3/Leaflet, GeoJSON, dan tile peta)
-
-### 1. Clone repository ke folder `htdocs`
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 ```bash
 cd C:\xampp\htdocs
 git clone https://github.com/intananggreini99/Dasboard_Covid19_PHP-D3JS.git
 ```
 
-<<<<<<< HEAD
 #### 2. Siapkan data (opsional)
 
 Folder `database/` sudah berisi data siap import. Untuk membuat ulang data, buka `Eksplorasi_Data/Covid19.ipynb` di Jupyter atau [Google Colab](https://colab.research.google.com/drive/1sF5e165C4F9DxvDCMNBeLMZ32r4QF7xQ?usp=sharing), unggah `DataCovid19Excel.xlsx`, lalu jalankan semua cell. Notebook menghasilkan:
@@ -343,22 +339,11 @@ Folder `database/` sudah berisi data siap import. Untuk membuat ulang data, buka
 - `covid19_recap.csv`
 - `covid19_cluster.csv`
 - `covid19_weekly_indicators.csv` dan `covid19_weekly_indicators.sql` (indikator mingguan untuk sistem rekomendasi)
+- `template_rawat_inap_rs.csv` bila `rawat_inap_rs.csv` belum diunggah (lihat *Data rawat inap RS*)
 
 Ubah kedua CSV pertama menjadi file SQL dengan `python docker/csv_ke_sql.py <folder-berisi-csv> database`.
 
 #### 3. Buat database & import SQL
-=======
-### 2. Siapkan data (Fase 1)
-
-Buka `Eksplorasi_Data/Covid19.ipynb` di Jupyter atau [Google Colab](https://colab.research.google.com/drive/1sF5e165C4F9DxvDCMNBeLMZ32r4QF7xQ?usp=sharing), unggah `DataCovid19Excel.xlsx`, lalu jalankan semua cell. Notebook akan menghasilkan dua file:
-
-- `covid19_recap.csv`
-- `covid19_cluster.csv`
-
-> **Tips:** `to_csv()` menyertakan index pandas sebagai kolom pertama. Gunakan `to_csv(..., index=False)` atau hapus kolom tersebut setelah import.
-
-### 3. Buat database & import CSV
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 1. Jalankan **Apache** dan **MySQL** dari XAMPP Control Panel.
 2. Buka `http://localhost/phpmyadmin`, lalu buat database baru:
@@ -367,7 +352,6 @@ Buka `Eksplorasi_Data/Covid19.ipynb` di Jupyter atau [Google Colab](https://cola
    CREATE DATABASE db_covid19 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 
-<<<<<<< HEAD
 3. Pilih `db_covid19`, lalu melalui tab **Import** jalankan berurutan:
    `database/01_covid19_recap.sql`, `database/02_covid19_cluster.sql`, dan `database/03_rekomendasi_setup.sql`. Ketiganya aman dijalankan ulang (`DROP TABLE IF EXISTS`).
 
@@ -385,22 +369,6 @@ $db   = getenv('DB_NAME') ?: 'db_covid19';
 ```
 
 #### 5. Jalankan dashboard
-=======
-3. Import `covid19_recap.csv` dan `covid19_cluster.csv` melalui tab **Import**, dengan nama tabel `covid19_recap` dan `covid19_cluster`. Centang opsi *"The first line of the file contains the table column names"*.
-
-### 4. Sesuaikan koneksi database (opsional)
-
-Kredensial default XAMPP sudah diatur di `connectDB/connect.php`:
-
-```php
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db   = "db_covid19";
-```
-
-### 5. Jalankan dashboard
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 Buka di browser:
 
@@ -408,13 +376,9 @@ Buka di browser:
 http://localhost/Dasboard_Covid19_PHP-D3JS/index.php
 ```
 
-<<<<<<< HEAD
 Halaman sistem rekomendasi tersedia di `http://localhost/Dasboard_Covid19_PHP-D3JS/rekomendasi.php`.
 
 Untuk menguji endpoint secara langsung, buka misalnya `http://localhost/Dasboard_Covid19_PHP-D3JS/connectDB/get_recommendation.php`.
-=======
-Untuk menguji endpoint secara langsung, buka misalnya `http://localhost/Dasboard_Covid19_PHP-D3JS/connectDB/get_covid_cluster.php`.
->>>>>>> 455f7d9186b061e8e8ec590fe40320f891e701f3
 
 ---
 

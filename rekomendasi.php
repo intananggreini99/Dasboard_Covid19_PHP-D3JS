@@ -46,6 +46,25 @@
         .rec-chip i {
             display: inline-block; width: 10px; height: 10px; border-radius: 2px;
         }
+        .rec-dialog {
+            /* margin:auto ditulis eksplisit: reset Tailwind (margin 0) menghilangkan posisi tengah bawaan <dialog> */
+            margin: auto;
+            width: min(1240px, 95vw);
+            max-width: 95vw;
+            max-height: 90vh;
+            padding: 0;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #000000;
+            color: #e5e7eb;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+        .rec-dialog::backdrop { background: rgba(2, 6, 23, 0.75); }
+        .rec-dialog[open] { animation: rec-pop 0.15s ease-out; }
+        @keyframes rec-pop {
+            from { opacity: 0; transform: translateY(8px) scale(0.98); }
+            to   { opacity: 1; transform: none; }
+        }
         select.rec-select {
             background: #0f172a; color: #e5e7eb; border: 1px solid #334155;
             border-radius: 6px; padding: 4px 8px; font-size: 12px;
@@ -70,6 +89,7 @@
                         onclick="scrollToSection('map-section')"><a href="maps.php">Map Distibution Cases</a></button>
                 <button class="btn-nav w-full bg-gray-700 hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('rekomendasi-section')"><a href="rekomendasi.php">Sistem Rekomendasi</a></button>
+                <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"><a href="rawat_inap.php">Data Rawat Inap RS</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('line-section')"><a href="lineChart.php">Total New Cases by Date</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
@@ -92,15 +112,24 @@
                 <h2 class="text-red-600 text-xl md:text-2xl font-bold hover:text-white">
                     <a href="rekomendasi.php">Sistem Rekomendasi Penanganan COVID-19</a>
                 </h2>
-                <p class="text-xs text-slate-400 mt-1">
-                    Pendukung keputusan untuk Dinas Kesehatan: level situasi &amp; paket tindakan,
-                    peringatan dini berbasis tren, dan peringkat prioritas wilayah (AHP + TOPSIS).
-                </p>
+                
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-                <label for="rec-week" class="text-slate-400">Minggu evaluasi</label>
-                <select id="rec-week" class="rec-select"></select>
-                <span id="rec-status" class="text-slate-400" aria-live="polite">Memuat…</span>
+            <div class="flex flex-col items-start gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="rec-week" class="text-slate-400">Minggu evaluasi</label>
+                    <select id="rec-week" class="rec-select"></select>
+                    <span id="rec-status" class="text-slate-400" aria-live="polite">Memuat…</span>
+                </div>
+                <button id="rec-table-open" type="button" aria-haspopup="dialog" aria-controls="rec-table-dialog" disabled
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold
+                               bg-red-600 hover:bg-red-500 text-white disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <path d="M3 10h18M3 15h18M9 4v16"></path>
+                    </svg>
+                    View Tabel Rekomendasi
+                </button>
             </div>
         </header>
 
@@ -133,7 +162,7 @@
                     <div>
                         <h3 class="text-sm md:text-base font-semibold">Peringkat Prioritas Wilayah (AHP + TOPSIS)</h3>
                         <p class="text-[11px] text-slate-400">Panjang batang = skor TOPSIS (0–1, makin panjang makin mendesak).
-                            Klik provinsi untuk melihat rekomendasinya.</p>
+                            Arahkan kursor ke provinsi untuk melihat peringatan dini; klik untuk melihat rekomendasinya.</p>
                     </div>
                     <div id="ranking-legend" class="flex flex-wrap gap-3"></div>
                 </div>
@@ -145,94 +174,37 @@
             </section>
         </div>
 
-        <!-- PERINGATAN DINI + AHP -->
-        <div class="grid gap-4 grid-cols-1 xl:grid-cols-3 mb-4">
-            <section id="alert-section" class="bg-black border border-slate-700 rounded-lg p-3 md:p-4 xl:col-span-2">
-                <h3 class="text-sm md:text-base font-semibold">Peringatan Dini Berbasis Tren</h3>
-                <p id="alert-sub" class="text-[11px] text-slate-400 mb-2"></p>
-                <div class="overflow-auto max-h-[420px]">
+        <!-- POP-UP: TABEL REKOMENDASI SELURUH PROVINSI (dibuka lewat tombol View) -->
+        <dialog id="rec-table-dialog" class="rec-dialog" aria-labelledby="rec-table-title">
+            <div class="flex flex-col max-h-[88vh]">
+                <div class="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 pb-3 border-b border-slate-700">
+                    <div>
+                        <h3 id="rec-table-title" class="text-sm md:text-base font-semibold text-slate-50">
+                            Tabel Rekomendasi Seluruh Provinsi
+                        </h3>
+                        <p id="rec-table-sub" class="text-[11px] text-slate-400"></p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="rec-download" type="button"
+                                class="px-3 py-1.5 rounded-md text-xs bg-slate-700 hover:bg-slate-600 text-slate-100">
+                            Unduh CSV
+                        </button>
+                        <button id="rec-table-close" type="button" aria-label="Tutup tabel"
+                                class="w-8 h-8 inline-flex items-center justify-center rounded-md text-lg leading-none
+                                       bg-slate-800 hover:bg-slate-700 text-slate-200">&times;</button>
+                    </div>
+                </div>
+                <div class="overflow-auto px-4 pb-4">
                     <table class="rec-table w-full text-left text-xs">
                         <thead class="text-slate-400">
-                            <tr>
-                                <th class="py-2 pr-3 font-semibold">Provinsi</th>
-                                <th class="py-2 pr-3 font-semibold">Peringatan</th>
-                                <th class="py-2 pr-3 font-semibold">Tingkat</th>
-                                <th class="py-2 font-semibold">Keterangan</th>
-                            </tr>
+                            <tr id="rec-table-head"></tr>
                         </thead>
-                        <tbody id="alert-body"></tbody>
+                        <tbody id="rec-table-body"></tbody>
                     </table>
                 </div>
-                <details class="mt-3 text-[11px] text-slate-400">
-                    <summary class="cursor-pointer text-slate-300">Aturan peringatan yang dipakai</summary>
-                    <ul id="alert-rules" class="mt-2 space-y-1 list-disc pl-4"></ul>
-                </details>
-            </section>
-
-            <section id="ahp-section" class="bg-black border border-slate-700 rounded-lg p-3 md:p-4 xl:col-span-1">
-                <h3 class="text-sm md:text-base font-semibold">Bobot Kriteria (AHP)</h3>
-                <p id="ahp-sub" class="text-[11px] text-slate-400 mb-2"></p>
-                <div id="ahp-weights" class="w-full"></div>
-                <div id="ahp-cr" class="mt-2 text-xs"></div>
-
-                <h4 class="mt-4 text-xs font-semibold text-slate-300">Simulasi perbandingan berpasangan</h4>
-                <p class="text-[11px] text-slate-400 mb-2">
-                    Skala Saaty: 1 = sama penting, 3 = sedikit lebih penting, 5 = lebih penting,
-                    7 = sangat lebih penting, 9 = mutlak lebih penting (2, 4, 6, 8 = nilai antara).
-                    Simulasi tidak disimpan; bobot permanen diubah lewat tabel <code>rec_ahp_pairwise</code>.
-                </p>
-                <div id="ahp-editor" class="space-y-2"></div>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <button id="ahp-apply" type="button"
-                            class="px-3 py-1.5 rounded-md text-xs bg-red-600 hover:bg-red-500 text-white font-semibold">
-                        Simulasikan peringkat
-                    </button>
-                    <button id="ahp-reset" type="button"
-                            class="px-3 py-1.5 rounded-md text-xs bg-slate-700 hover:bg-slate-600 text-slate-100">
-                        Kembali ke bobot database
-                    </button>
-                </div>
-            </section>
-        </div>
-
-        <!-- TABEL LENGKAP -->
-        <section id="table-section" class="bg-black border border-slate-700 rounded-lg p-3 md:p-4 mb-4">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-                <h3 class="text-sm md:text-base font-semibold">Tabel Rekomendasi Seluruh Provinsi</h3>
-                <button id="rec-download" type="button"
-                        class="px-3 py-1.5 rounded-md text-xs bg-slate-700 hover:bg-slate-600 text-slate-100">
-                    Unduh CSV
-                </button>
+                <p class="px-4 pb-3 text-[11px] text-slate-500">Klik baris untuk menampilkan rekomendasi provinsi tersebut.</p>
             </div>
-            <div class="overflow-auto max-h-[520px]">
-                <table class="rec-table w-full text-left text-xs">
-                    <thead class="text-slate-400">
-                        <tr id="rec-table-head"></tr>
-                    </thead>
-                    <tbody id="rec-table-body"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- METODOLOGI -->
-        <section class="bg-black border border-slate-700 rounded-lg p-3 md:p-4 mb-6 text-xs text-slate-400">
-            <h3 class="text-sm font-semibold text-slate-200 mb-2">Cara kerja &amp; keterbatasan</h3>
-            <ul class="list-disc pl-4 space-y-1">
-                <li><b class="text-slate-300">Level situasi</b> ditentukan dari ambang kasus konfirmasi dan kematian per 100 ribu penduduk
-                    per minggu (Kepmenkes HK.01.07/MENKES/4805/2021, mengacu WHO). Level keseluruhan = level tertinggi
-                    dari indikator yang tersedia. Data rawat inap, positivity rate, dan BOR belum tersedia, sehingga level
-                    bersifat <i>indikatif</i>.</li>
-                <li><b class="text-slate-300">Peringatan dini</b> membaca tren mingguan (kenaikan beruntun, lonjakan, kematian naik,
-                    mendekati ambang, CFR di atas rata-rata nasional). Ambang setiap aturan ada di tabel <code>rec_alert_rules</code>.</li>
-                <li><b class="text-slate-300">Peringkat prioritas</b> bersifat relatif antarprovinsi pada minggu yang sama: bobot kriteria
-                    dari AHP, peringkat dari TOPSIS. Bobot bawaan adalah contoh awal dan sebaiknya diganti dengan penilaian pakar Dinkes.
-                    Angka dari kasus yang sangat sedikit tidak stabil, sehingga pada TOPSIS rasio pertumbuhan dinetralkan
-                    bila kasus minggu itu &lt; 10 dan CFR diganti CFR nasional bila total kasus &lt; 50 (dapat diubah di <code>rec_settings</code>).</li>
-                <li><b class="text-slate-300">Paket tindakan</b> (tabel <code>rec_actions</code>) adalah template awal yang dapat
-                    disesuaikan dengan regulasi dan kebijakan daerah. Rekomendasi adalah bahan pertimbangan; keputusan tetap di tangan Dinkes.</li>
-                <li>Data tahun 2020 dengan kapasitas testing yang masih rendah; angka kasus mencerminkan kasus yang terdeteksi.</li>
-            </ul>
-        </section>
+        </dialog>
     </main>
 </div>
 

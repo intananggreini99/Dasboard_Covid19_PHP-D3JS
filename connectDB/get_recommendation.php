@@ -39,12 +39,10 @@ function rec_fail(int $status, string $error, string $message): void
 }
 
 try {
+    // SELECT * agar kolom opsional (hosp_week, hosp_per_100k) ikut terbaca bila ada,
+    // dan database versi lama tanpa kolom tersebut tetap berjalan.
     $rows = rec_fetch_all($conn, "
-        SELECT province, island, week_no, week_start, week_end, population,
-               cases_week, deaths_week, cases_prev_week, deaths_prev_week,
-               total_cases, total_deaths, active_cases,
-               cases_per_100k, deaths_per_100k, active_per_100k,
-               cfr_pct, growth_ratio, pct_change
+        SELECT *
         FROM covid19_weekly_indicators
         ORDER BY province, week_no
     ");

@@ -55,6 +55,7 @@
                         onclick="scrollToSection('map-section')"><a href="maps.php">Map Distibution Cases</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('rekomendasi-section')"><a href="rekomendasi.php">Sistem Rekomendasi</a></button>
+                <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"><a href="rawat_inap.php">Data Rawat Inap RS</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
                         onclick="scrollToSection('line-section')"><a href="lineChart.php">Total New Cases by Date</a></button>
                 <button class="btn-nav w-full bg-black hover:bg-gray-700 text-white py-2 rounded-md"
